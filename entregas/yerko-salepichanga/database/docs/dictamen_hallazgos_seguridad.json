@@ -1,0 +1,41 @@
+{
+  "total": 19,
+  "corregidos_y_verificados_en_origen": [
+    "F-02",
+    "F-03",
+    "F-05",
+    "F-06",
+    "F-08",
+    "F-10",
+    "F-11",
+    "F-12",
+    "F-14",
+    "F-17",
+    "E-N01"
+  ],
+  "mitigados_con_evidencia": [
+    "F-15",
+    "F-16"
+  ],
+  "dependientes_de_integracion": [
+    "F-09",
+    "F-13",
+    "B-N01"
+  ],
+  "transferidos_a_G": [
+    "F-01",
+    "F-04"
+  ],
+  "descartados_con_evidencia": [
+    "F-07"
+  ],
+  "notas": {
+    "F-06": "Comprobación explícita desplegada; la FK limita la reproducción de la rama de ausencia del padre.",
+    "F-07": "El supuesto defecto se descarta: NULL es el contrato confirmado y comprobado para UUID inexistente en las consultas internas.",
+    "F-12": "Corregido en EXECUTE de funciones actuales y defaults del propietario; CONNECT y TEMP se evaluaron por separado.",
+    "F-13": "C009 concede solo consulta de cupos publicados; la escritura segura depende de integración.",
+    "F-15": "Sin DML directo. La escritura futura deberá pasar por operaciones con actor verificado.",
+    "F-16": "Sin acceso directo ni jerarquía de roles de negocio validada; reevaluar RLS si se habilita acceso por fila.",
+    "B-N01": "C010 registra roles técnicos en origen; todavía no se verifica actor de negocio y persiste el desconocido histórico."
+  }
+}

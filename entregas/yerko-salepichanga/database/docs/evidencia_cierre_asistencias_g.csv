@@ -1,0 +1,6 @@
+"escenario","sqlstate_sesion_b","espera_y_pid_b","duracion_total_ms","resultado","aislamiento_sesion_b","espera_y_pid_a","inicio_utc","fin_utc","estado_final_correcto","salida_sesion_a"
+"asistencia","23505","transactionid:16972:30040","4382","APROBADA","READ COMMITTED","PgSleep:30040:","2026-12-08T17:24:55.7753795Z","2026-12-08T17:25:00.1553571Z","True","0"
+"asis_finalizar","00000","transactionid:27524:3888","4232","APROBADA","READ COMMITTED","PgSleep:3888:","2026-12-08T17:25:00.1606585Z","2026-12-08T17:25:04.3926418Z","True","0"
+"asis_baja","P0001","transactionid:9464:23952","4333","APROBADA","READ COMMITTED","PgSleep:23952:","2026-12-08T17:25:04.3929857Z","2026-12-08T17:25:08.7260604Z","True","0"
+"asis_edicion","00000","transactionid:25956:26968","4341","APROBADA","READ COMMITTED","PgSleep:26968:","2026-12-08T17:25:08.7263441Z","2026-12-08T17:25:13.0675971Z","True","0"
+"asis_admin","00000","transactionid:30292:17488","4235","APROBADA","READ COMMITTED","PgSleep:17488:","2026-12-08T17:25:13.0679731Z","2026-12-08T17:25:17.3031628Z","True","0"

@@ -1,0 +1,17 @@
+check,estado,evidencia,pendiente_o_destino
+B.01,Completo funcional en copia,Matriz temporal; cambio estacional; publicación vencida; finalización antes y después del término; vencimiento exacto C004-02,F-REG para automatización determinista de límites restantes
+B.02,Completo funcional en copia,16 combinaciones verificadas MATRIX; operaciones nuevas y terminales protegidos,Administración excepcional no habilitada
+B.03,Completo funcional en copia,35 rechazos históricos; metadatos y confirmación verificados; historial de reconfirmación preservado,F-REG para ampliar casos por campo
+B.04,Completo funcional en copia,NULL deliberado; pausa; vencimiento; saldo físico y efectivo; baja; capacidad y última vacante,H-PERF e INT-CUPOS
+B.05,Completo funcional en copia,Publicación finalización cancelación cierre baja confirmación reprogramación y respuesta verificadas,F-REG para ampliar entradas por operación
+B.06,Completo funcional en copia,Publicado rechazado; finalizado aceptado; duplicado concurrente rechazado SQLSTATE 23505,G-ASIS para carreras y modificaciones posteriores
+B.07,Completo para contratos actuales,Reporte resuelto y cierre incompleto rechazado; unicidad y expiración de sesión; actividad y revocación registradas,E-SES para revisar inconsistencias y políticas
+B.08,Completo para trazabilidad actual,INSERT UPDATE DELETE rollback y actualizaciones sin cambios funcionales,D-ACTOR para atribución y K-DOC para políticas
+B.09,Completo para rutas verificadas,P0001 23514 23505 y 00000; atomicidad; rollback; seis ensayos concurrentes con espera real,G-LOCK para certificación exhaustiva
+B.10,Completo,Confirmaciones de producto matrices evidencias y transferencias consolidadas,C.06 verificada en origen
+C.01,Completo,18 hallazgos clasificados y actualizados,Revisar si aparece evidencia nueva
+C.02,Completo funcional en copia,C002 C003 C004 y C005; C001 incluida; cierre sin asignación redundante,D-ACTOR G-ASIS G-LOCK e INT-CUPOS
+C.03,Completo en copia,Orden C002 C003 C004 C005; reversión inversa; scripts específicos de origen; transacción única ensayada,R-REV una vez que existan revisiones
+C.04,Completo en copia,Paquete completo aplicado revertido y reaplicado; huellas históricas iguales,Sin acciones en origen
+C.05,Completo para liberación candidata,Regresión matriz límites y seis escenarios concurrentes; excepción de instrumento documentada,G y H para certificación exhaustiva
+C.06,Completo,Autorización explícita; C002 a C005 aplicadas en origen en una transacción; verificación previa bajo bloqueo y lectura posterior,Conservar la evidencia y mantener transferencias

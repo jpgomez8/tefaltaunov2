@@ -1,0 +1,114 @@
+{
+  "etapa": "L",
+  "fecha": "2026-12-09",
+  "dictamen": "APROBADO CON OBSERVACIONES",
+  "base": "salepichanga_db",
+  "postgresql": "18.6",
+  "migracion": "C012",
+  "candidata": "v1.0.0-rc.1",
+  "alcance_aprobado": "Integración con el backend dentro de la superficie actualmente autorizada: consulta de cupos de encuentros publicados.",
+  "liberacion_definitiva": {
+    "version": "v1.0.0",
+    "estado": "Pendiente de las condiciones de integración e infraestructura",
+    "publicada": false,
+    "etiquetada": false
+  },
+  "controles_nuevos": [
+    [
+      "L-01",
+      "SHA-256 de los 150 archivos de la candidata recibida",
+      true
+    ],
+    [
+      "L-02",
+      "11 secciones del catálogo de origen coinciden con C012",
+      true
+    ],
+    [
+      "L-03",
+      "Propietarios y ACL de las 12 tablas coinciden",
+      true
+    ],
+    [
+      "L-04",
+      "Las 12 huellas de datos coinciden con el respaldo",
+      true
+    ],
+    [
+      "L-05",
+      "Roles, secuencias y configuración de la base coinciden",
+      true
+    ],
+    [
+      "L-06",
+      "SHA-256 de los ocho archivos del respaldo coincide",
+      true
+    ]
+  ],
+  "controles_por_evidencia_previa": [
+    [
+      "L-07",
+      "Integridad funcional y temporal; migraciones C001–C012",
+      "cierre_prompt_04.json"
+    ],
+    [
+      "L-08",
+      "Concurrencia y atomicidad; casos reproducidos y correcciones",
+      "evidencia_cierre_escenarios_g.csv"
+    ],
+    [
+      "L-09",
+      "Regresión y rendimiento C012 frente a C010",
+      "evidencia_regresion_c012.csv"
+    ],
+    [
+      "L-10",
+      "Instalación limpia, restauración y permisos con inicio de sesión real",
+      "evidencia_final_prompt_05.csv"
+    ],
+    [
+      "L-11",
+      "Datos históricos preservados, procedencia sin demostrar y bancos de prueba retirados",
+      "cierre_prompt_05.json"
+    ],
+    [
+      "L-12",
+      "Contratos de seguridad, operación y recuperación documentados",
+      "contrato_integracion_postgresql.json"
+    ]
+  ],
+  "acumulado": {
+    "ejecuciones": 675,
+    "aprobadas": 652,
+    "fallos_funcionales_corregidos": 2,
+    "fallos_instrumentales": 10,
+    "observaciones": 11,
+    "nota": "669 comprobaciones anteriores más seis verificaciones nuevas de L. La revisión de evidencia previa no añade ejecuciones."
+  },
+  "condiciones": [
+    {
+      "id": "F-09",
+      "requisito": "Verificar la identidad del usuario final con el emisor real de sesiones y comprobar la reutilización del pool."
+    },
+    {
+      "id": "F-13",
+      "requisito": "Verificar autorización por operación y entidad antes de conceder escrituras. Mantener las tablas protegidas y la consulta de cupos como único EXECUTE actual de la aplicación."
+    },
+    {
+      "id": "B-N01",
+      "requisito": "Verificar atribución del usuario final, también en cascadas y rollback. Conservar los 20 eventos históricos con actor desconocido."
+    },
+    {
+      "id": "OPERACION",
+      "requisito": "Configurar y verificar TLS y red en el entorno definitivo. Aprobar RPO/RTO y comprobar recuperación, retención, alertas y copia externa según los objetivos elegidos."
+    }
+  ],
+  "fuentes": [
+    "cierre_prompt_04.json",
+    "cierre_prompt_05.json",
+    "evidencia_recuperacion_c012.json",
+    "evidencia_final_prompt_05.csv",
+    "contrato_integracion_postgresql.json",
+    "../releases/v1.0.0-rc.1.sha256"
+  ]
+}

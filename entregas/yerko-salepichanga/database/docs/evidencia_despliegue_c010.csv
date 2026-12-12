@@ -1,0 +1,7 @@
+id,control,resultado,evidencia
+C010-ORIGEN-01,Catálogo C009 y respaldo,APROBADA,Catálogo sin deriva y dos SHA-256 coincidentes
+C010-ORIGEN-02,Aplicación transaccional,APROBADA,COMMIT confirmado en 161 ms
+C010-ORIGEN-03,Conservación histórica,APROBADA,Huellas de las 12 tablas conservadas bajo bloqueo al excluir las dos nuevas columnas de roles de la comparación de auditoría
+C010-ORIGEN-04,Atribución técnica y rollback,APROBADA,Se distinguieron los roles de conexión y ejecución en una subtransacción; la entrada sintética se revirtió
+C010-ORIGEN-05,Permisos e historial posteriores,APROBADA,20 entradas sin actor conservadas y una sola función ejecutable por app
+C010-ORIGEN-06,Inventario posterior,APROBADA,12 tablas; 139 columnas; 167 restricciones; 22 FK; 47 índices; 23 funciones; 21 triggers de usuario

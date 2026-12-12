@@ -1,0 +1,4 @@
+id,estado,evidencia
+FGH-FINAL-ORIGEN,APROBADA,Lectura independiente confirma PostgreSQL 18.6 y las guardas C011–C012 en origen
+FGH-FINAL-REGRESION,APROBADA,Tras validar C012 se revirtió la copia a C010 y se conservaron sus huellas
+FGH-FINAL-COMPARATIVO,APROBADA,Las huellas coincidieron en las cuatro rondas y al finalizar; se retiró la base desechable

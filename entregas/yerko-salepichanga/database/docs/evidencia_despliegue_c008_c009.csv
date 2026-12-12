@@ -1,0 +1,6 @@
+id,control,resultado,evidencia
+C89-ORIGEN-01,Catálogo C007 y respaldo,APROBADA,Catálogo sin deriva; dos sumas SHA-256 coincidentes
+C89-ORIGEN-02,Aplicación consolidada,APROBADA,Commit C008 y C009 en 209 ms
+C89-ORIGEN-03,Conservación,APROBADA,12 huellas iguales bajo bloqueo y tras el commit
+C89-ORIGEN-04,Integridad referencial,APROBADA,Dos claves foráneas compuestas validadas y aplicadas; 22 claves foráneas en total
+C89-ORIGEN-05,Consulta aplicativa,APROBADA,Permiso específico verificado en catálogo y ejecución de solo lectura mediante SET ROLE; el login separado se probó en copia

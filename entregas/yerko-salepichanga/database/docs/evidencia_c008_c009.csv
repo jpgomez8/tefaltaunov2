@@ -1,0 +1,9 @@
+control,resultado,evidencia
+C008-integridad,APROBADA,23503 para una reconfirmación con inscripción de otro encuentro; comprobado al aplicar y reaplicar
+C008-regresion,APROBADA,Seis casos C004 antes de cerrar cada una de las tres fases; huellas iguales
+C009-proyeccion,APROBADA,Borrador devuelve NULL y el encuentro publicado de prueba devuelve 2
+C009-login,APROBADA,Conexión real como comunidad_deportiva_app; consulta disponible y sin SELECT directo sobre usuarios o encuentros
+C009-reversion,APROBADA,Reversión y reaplicación individuales con conservación de huellas
+Paquete-primer-ensayo,FALLIDA,La reversión se completó; la reaplicación abortó por contexto de rol heredado entre C008 y C009
+Paquete-ensayo-definitivo,APROBADA,Aplicación reversión y reaplicación completas tras añadir RESET ROLE; huellas iguales
+C007-recuperacion,APROBADA,SHA-256 de dos archivos verificados; copia del respaldo restaurada con 12 huellas iguales y 19 funciones del propietario esperado

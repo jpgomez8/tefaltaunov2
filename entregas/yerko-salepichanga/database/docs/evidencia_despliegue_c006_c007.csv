@@ -1,0 +1,6 @@
+id,control,resultado,evidencia
+DE-ORIGEN-01,Catálogo C005 y respaldo,APROBADA,Catálogo sin deriva y dos sumas SHA-256 coincidentes
+DE-ORIGEN-02,Transacción consolidada,APROBADA,C006 y C007 confirmadas en 241 ms
+DE-ORIGEN-03,Conservación de datos,APROBADA,Huellas de 12 tablas verificadas bajo bloqueo y tras el COMMIT
+DE-ORIGEN-04,Separación de propietarios,APROBADA,12 tablas y 19 funciones pertenecen a salepichanga_owner
+DE-ORIGEN-05,Rutas y permisos,APROBADA,19 SECURITY INVOKER con ruta explícita y sin EXECUTE para PUBLIC ni el rol aplicativo

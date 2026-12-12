@@ -1,0 +1,8 @@
+id,esperado,obtenido,sqlstate_esperado,sqlstate_obtenido,resultado
+BOP-01,Confirmación repetida sin escritura,Confirmación repetida sin escritura,,,APROBADA
+BOP-02,Cierre con actor nulo rechazado sin efectos,Cierre con actor nulo rechazado sin efectos,P0001,P0001,APROBADA
+BOP-03,Cierre vence pendientes y conserva confirmados,Cierre vence pendientes y conserva confirmados,,,APROBADA
+BOP-04,Cierre repetido conserva fecha y auditoría,Cierre repetido conserva fecha y auditoría,,,APROBADA
+BOP-05,Baja libera el cupo físico,Baja libera el cupo físico,,,APROBADA
+BOP-06,Confirmación de UUID inexistente rechazada,Confirmación de UUID inexistente rechazada,P0001,P0001,APROBADA
+BOP-07,Encuentro sintético y auditoría revertidos,Encuentro sintético y auditoría revertidos,,,APROBADA

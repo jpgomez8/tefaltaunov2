@@ -1,0 +1,81 @@
+{
+  "fecha": "2026-12-08",
+  "referencia": "C005 en origen",
+  "inventario": {
+    "tablas": 12,
+    "columnas": 136,
+    "restricciones": 161,
+    "claves_primarias": 12,
+    "claves_foraneas": 20,
+    "indices": 45,
+    "funciones": 19,
+    "triggers": 17,
+    "politicas_rls": 0
+  },
+  "roles": [
+    {
+      "rol": "postgres",
+      "login": true,
+      "responsabilidad": "Administración excepcional. Propietario actual de las 12 tablas y 19 funciones."
+    },
+    {
+      "rol": "comunidad_deportiva_app",
+      "login": true,
+      "responsabilidad": "Conexión del futuro pool. Sin membresías ni permisos sobre tablas, columnas o secuencias. Mantener sin DML y sin facultad de asumir propietario."
+    },
+    {
+      "rol": "salepichanga_owner (propuesto)",
+      "login": false,
+      "responsabilidad": "Propietario limitado a los objetos de SalePichanga. Migración de propiedad pendiente de ensayo y coordinación de restauración."
+    },
+    {
+      "rol": "Operador de migraciones (propuesto)",
+      "login": "Solo si requiere conexión independiente",
+      "responsabilidad": "Asumir el rol propietario explícitamente en el flujo de migración; sin permisos administrativos del clúster."
+    },
+    {
+      "rol": "Consulta, auditoría y respaldos",
+      "login": "Según el operador",
+      "responsabilidad": "Separar cuando existan consumidores o trabajos reales. Limitar consultas a vistas revisadas; preservar acceso completo solo para el respaldo autorizado."
+    }
+  ],
+  "entidades": {
+    "actividades": "Lectura curada de catálogo; escritura administrativa; RLS innecesaria en la superficie prevista.",
+    "comunas": "Lectura curada de catálogo; escritura administrativa; RLS innecesaria en la superficie prevista.",
+    "lugares": "Proyección de columnas autorizadas; sin DML de aplicación.",
+    "encuentros": "Separar proyección pública de instrucciones privadas; comandos con actor verificado.",
+    "usuarios": "Sin acceso directo; proyección propia con actor verificado; nunca exponer hashes.",
+    "sesiones": "Emisión, validación y revocación delegadas a una superficie exclusiva de autenticación. Sin SELECT directo ni exposición de token_hash.",
+    "inscripciones": "Operaciones del jugador u organizador con actor verificado; sin DML directo.",
+    "asistencias": "Operaciones restringidas por la relación jugador, inscripción y encuentro.",
+    "reportes": "Acceso al titular o moderación autorizada; excluir detalle de proyecciones generales.",
+    "auditoria": "Lectura solo de auditoría autorizada. DML exclusivamente desde la operación o trigger autorizado.",
+    "reprogramaciones": "Escritura por operación controlada. Proyectar historial sin campos internos cuando corresponda.",
+    "reconfirmaciones": "Jugador titular y organizador con alcance justificado. Sin acceso cruzado."
+  },
+  "privilegios_actuales": {
+    "app": {
+      "CONNECT": true,
+      "TEMP": true,
+      "USAGE_public": true,
+      "CREATE_public": false,
+      "SELECT_INSERT_UPDATE_DELETE_TRUNCATE_REFERENCES_TRIGGER_MAINTAIN": "Ningún privilegio de tabla evaluado; tampoco por columna o secuencia",
+      "EXECUTE": "8 funciones por PUBLIC antes de C006",
+      "SET_ROLE_ADMIN": false
+    },
+    "public": "Sin ACL sobre relaciones. CONNECT y TEMP se conservan mientras se evalúa su impacto. C006 revoca EXECUTE aplicativo innecesario en 8 funciones."
+  },
+  "rls": "Ninguna tabla concede acceso directo al rol aplicativo. No activar RLS por defecto sin actor verificable y sin definir la superficie. Reevaluar RLS fila por fila si se justifica acceso SQL directo. Probar USING, WITH CHECK, FORCE y aislamiento con identidades reales antes de habilitarlo.",
+  "identidad": [
+    "Los UUID de argumentos designan sujetos declarados. La identidad técnica PostgreSQL del pool no demuestra la identidad del usuario final.",
+    "El futuro emisor autenticado debe expedir o validar una sesión opaca con vencimiento y revocación y entregar al camino de escritura una identidad verificable. El rol de negocio no debe poder emitir ni seleccionar credenciales.",
+    "Preferir un camino único por comando que valide y use el actor dentro de la misma transacción. Si se requiere contexto, debe quedar ligado a la transacción y al emisor autorizado, con pruebas de limpieza tras COMMIT, ROLLBACK y reutilización del pool.",
+    "Las 20 entradas históricas conservan actor desconocido. Para escrituras futuras registrar actor validado, sesión técnica y contexto de operación, con identificación explícita de tareas de mantenimiento. Nunca tomar un UUID o un ajuste de sesión escribible como prueba.",
+    "No conceder EXECUTE de escritura con parámetros de actor al rol del pool hasta verificar ese contrato. Un envoltorio futuro debe tener privilegios mínimos, resultado proyectado y una ruta fija."
+  ],
+  "integridad": {
+    "procedencia": "Persisten 32 filas históricas: 20 trazas con actor desconocido y 12 filas de dominio. Las tablas de referencia aportan tres filas en actividades, comunas y lugares. Su función es de referencia; falta evidencia de origen de los valores. Los 9 registros funcionales restantes tienen procedencia sin confirmar.",
+    "limpieza": "No se identificaron registros sintéticos confirmados en origen. Se requiere evidencia de procedencia y autorización explícita por lote antes de cualquier eliminación.",
+    "reconfirmacion_cruzada": "No se observaron discrepancias. Evaluar una restricción entre encuentro de la revisión e inscripción antes de habilitar escrituras fuera del camino controlado."
+  }
+}

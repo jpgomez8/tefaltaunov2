@@ -1,0 +1,13 @@
+etapa,estado
+A,Aprobada con observaciones
+B,Cerrada; evidencia funcional en copia y controles posteriores al despliegue en origen
+C,Cerrada; C002 a C005 aplicadas en origen en una transacción y verificadas
+D,Cerrada con condiciones de integración; C010 desplegada y verificada; F-09 y B-N01 mantienen restringidas las escrituras autenticadas
+E,Cerrada con observación; C008 desplegada y verificada; procedencia histórica no demostrada registrada
+F,Cerrada; 70 casos únicos aprobados en C010 y revalidados en C012
+G,Cerrada con observaciones; C011 y C012 en origen; 15 escenarios finales aprobados en copia; F-01 mitigado y F-04 corregido para el caso reproducido
+H,Cerrada con observaciones; línea base C010 de tres escalas y comparación pareada C010-C012 de 2.000 transacciones
+I,Cerrada con condiciones; respaldo lógico C012 recuperado; PITR y copia externa requieren infraestructura
+J,Cerrada con condiciones; manual y monitoreo local verificados; operación productiva requiere infraestructura
+K,Cerrada; instalación limpia verificada y v1.0.0-rc.1 preparada localmente
+L,Auditada y cerrada con observaciones; C012 aprobada para integración restringida; liberación definitiva sujeta a condiciones

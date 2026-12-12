@@ -1,0 +1,11 @@
+id,estado,evidencia,pendiente
+F-09,Abierto,UUID declarado y conexión técnica no autentican al actor,Integración de identidad y pruebas con pool
+F-10,Corregido en origen,C007 transfiere las 19 funciones a rol NOLOGIN,
+F-11,Corregido en origen,Las 19 funciones tienen search_path explícito,
+F-12,Corregido en funciones actuales,Cero EXECUTE público; C007 configura defaults del propietario,Revisar CONNECT y TEMP con consumidores reales
+F-13,Parcial en origen,C009 desplegada; consulta de cupos verificada con SET ROLE en origen y LOGIN aplicativo real en copia,Operaciones de escritura requieren actor verificable
+F-14,Corregido en origen,C007 transfiere las 12 tablas y su propiedad asociada,
+F-15,Abierto con estrategia,Se descarta DML directo general como requisito de aplicación,Verificar comandos permitidos mediante interfaz controlada
+F-16,Justificado para el alcance actual,0 políticas; app sin acceso directo; cada entidad evaluada,Reevaluar si se habilita acceso por fila
+B-N01,Dependiente de integración con mitigación en origen,C010 registra los dos roles técnicos; 20 entradas históricas con actor desconocido conservadas,Verificar actor humano con emisor autenticado
+E-N01,Corregido en origen,C008 desplegada con dos FK compuestas validadas; la prueba aislada rechazó la relación cruzada con 23503,

@@ -1,0 +1,86 @@
+{
+  "manifiesto_privado": {
+    "fecha": "2026-12-08T18:24:58.685401-03:00",
+    "migracion": "C012",
+    "origen": "salepichanga_db",
+    "sistema_id": "7694056213889544028",
+    "version": "18.6",
+    "pg_dump": "pg_dump (PostgreSQL) 18.6",
+    "formato": "Custom + DDL SQL UTF-8",
+    "respaldo_completo_ms": 592,
+    "captura_total_ms": 1878,
+    "roles": "Roles aplicativos seleccionados, sin credenciales. Los roles administrativos se provisionan en destino.",
+    "estado": "generado_pendiente_de_ensayo",
+    "archivos": [
+      {
+        "nombre": "catalogo_operativo.csv",
+        "bytes": 1379,
+        "sha256": "8B15556A79553EFA0EC9B56EF5A8D48A71767A558EAF70D1FE0A71E093D8BB1A"
+      },
+      {
+        "nombre": "catalogo.txt",
+        "bytes": 16680,
+        "sha256": "0E95218C93971D43DDE3F5614454A47B3BDA6250092B4EFBD566CF51CA05558F"
+      },
+      {
+        "nombre": "esquema_C012.sql",
+        "bytes": 86512,
+        "sha256": "B46BDA33C862BF1447115FC5A515E9C47822DA30196B34DCEC37FE11DF8B6AA2"
+      },
+      {
+        "nombre": "huellas_origen_final.txt",
+        "bytes": 569,
+        "sha256": "FF2AB403005710C6D54ABC7DA3D516DC419CD5998A850FA55EF13AC13096D245"
+      },
+      {
+        "nombre": "huellas_origen.txt",
+        "bytes": 569,
+        "sha256": "FF2AB403005710C6D54ABC7DA3D516DC419CD5998A850FA55EF13AC13096D245"
+      },
+      {
+        "nombre": "inventario_origen.csv",
+        "bytes": 133120,
+        "sha256": "539B6EE08937972F0F1FEFF3180EB92AEC679975F4AF0DBEDCF4764E6A396C97"
+      },
+      {
+        "nombre": "roles_c012.sql",
+        "bytes": 472,
+        "sha256": "094ED8BB7733AD9667414DB50985990EF2CCCE65E38EA759ECF085DA2E1479F0"
+      },
+      {
+        "nombre": "salepichanga_C012.dump",
+        "bytes": 112266,
+        "sha256": "78F5997BF736B7344A85DCC97D37D53A875E67E6AD7BA13F41094A912AE75625"
+      }
+    ]
+  },
+  "verificacion": {
+    "restauracion_ms": 2526,
+    "instalacion_limpia_ms": 2486,
+    "ensayo_total_ms": 17499,
+    "tablas_restauradas": 12,
+    "tablas_limpias": 12,
+    "filas_restauradas": 32.0,
+    "filas_limpias": 0,
+    "regresiones": [
+      "etapa_f_catalogo.sql",
+      "etapa_b_regresion_c001.sql",
+      "etapa_b_reprogramacion.sql",
+      "contexto_tecnico_c010.sql",
+      "consulta_c009.sql"
+    ],
+    "manifiesto_sha256_verificado": true,
+    "origen_intacto": true
+  },
+  "ruta_relativa": "C012_20261208_182456_9849428b1f32412e82e125632b26e823",
+  "directorio_ensayo": "ensayo_080fd8beb1774882a221a4843c4c0f75",
+  "controles": [
+    "SHA-256",
+    "clúster nuevo y destino protegido",
+    "32 filas y 12 huellas",
+    "catálogo, roles y ACL",
+    "regresión con rollback",
+    "12 tablas vacías",
+    "clúster aislado detenido"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "version": "PostgreSQL 18.6 / C010",
+  "entorno": {
+    "cpu_logicas": 8,
+    "memoria_disponible_para_proceso_bytes": 7778807808,
+    "shared_buffers_kb": 163848,
+    "work_mem_kb": 4096,
+    "tasa_objetivo_pgbench": 100,
+    "duracion_por_lote_segundos": 4,
+    "clientes": [
+      1,
+      5,
+      10
+    ],
+    "espacio_libre_previo_bytes": [
+      37462245376,
+      37467226112,
+      37467054080
+    ]
+  },
+  "escalas": [
+    {
+      "usuarios_sinteticos": 1000,
+      "bytes": 11228863
+    },
+    {
+      "usuarios_sinteticos": 10000,
+      "bytes": 18495167
+    },
+    {
+      "usuarios_sinteticos": 100000,
+      "bytes": 88815295
+    }
+  ],
+  "escalas_en_public_100k": {
+    "usuarios": 100003,
+    "encuentros": 2503,
+    "inscripciones": 20005,
+    "asistencias": 1,
+    "reportes": 625,
+    "sesiones": 25000,
+    "reprogramaciones": 250,
+    "reconfirmaciones": 250,
+    "auditoria": 27901
+  },
+  "instrumentacion": {
+    "lotes_pgbench": 9,
+    "planes": 126,
+    "consultas_distintas": 14,
+    "rondas_por_escala": 3,
+    "escrituras_medidas": 33,
+    "errores_pgbench": 0,
+    "p99": "No reportado. Cada lote contiene menos de 1.000 muestras y dura cuatro segundos.",
+    "latencia": "Las métricas del registro del cliente incluyen retraso de planificación bajo tasa objetivo. Los tiempos EXPLAIN corresponden al servidor.",
+    "bloqueos": "El ensayo de pgbench fue de lectura y no se utilizó como prueba de concurrencia de escritura. Los bloqueos de escrituras se capturaron en G."
+  },
+  "lecturas_ronda2_100k_ms": {
+    "publicados": 0.405,
+    "actividad": 0.087,
+    "comuna": 1.286,
+    "fecha": 0.877,
+    "inscripciones_usuario": 0.04,
+    "inscripciones_encuentro": 0.141,
+    "cupos_fisicos": 2.686,
+    "cupos_efectivos": 2.268
+  },
+  "almacenamiento_100k": {
+    "auditoria_total_bytes": 23592960,
+    "usuarios_total_bytes": 28622848,
+    "inscripciones_total_bytes": 8445952,
+    "sesiones_total_bytes": 6586368,
+    "interpretacion": "El crecimiento de auditoría es material en la carga sintética; los dead tuples son estimados, y no se simularon retención prolongada ni ciclos completos de autovacuum."
+  },
+  "indices": "Los planes usaron índices de estado/fecha de encuentros, inscripciones por usuario y encuentro, reportes, sesiones, reprogramaciones y auditoría. Las consultas por comuna y fecha usaron un escaneo secuencial con filtros poco selectivos en este conjunto. No se modifica ningún índice a partir de esta evidencia.",
+  "claves_foraneas_sin_prefijo_btree_completo_no_parcial": [
+    "reconfirmaciones.fk_reconfirmacion_inscripcion_encuentro",
+    "reconfirmaciones.fk_reconfirmacion_revision_encuentro",
+    "reprogramaciones.reprogramaciones_responsable_id_fkey"
+  ],
+  "limites": [
+    "Las consultas por comuna y actividad comparten la referencia de la copia; la selectividad observada no representa distribución geográfica ni de actividades de producción.",
+    "Se generó una sola asistencia en cada escala para comprobar el recorrido. El crecimiento y rendimiento con muchas asistencias quedan pendientes.",
+    "No se vació la caché del sistema operativo. Las rondas posteriores aprovecharon calentamiento natural.",
+    "Carga local de lectura limitada. El throughput observado no representa capacidad máxima ni número de usuarios productivos.",
+    "Las mediciones históricas de 5,21 ms y aproximadamente 284 MB corresponden a otra versión y carga."
+  ],
+  "evidencia_privada": "fgh_rendimiento_85e50e3e77dc4f74bb4edf42e56db808",
+  "infraestructura": "Dimensionar a partir de cardinalidad, distribución y SLO futuros. Repetir con mayor variedad de comunas/actividades, más asistencias y escritura concurrente antes de decidir infraestructura.",
+  "comparativo_c010_c012": {
+    "base": "Una base desechable con los mismos datos de 10000 usuarios sintéticos. Se compararon las huellas de las 12 tablas después de cada ronda.",
+    "orden": "C010, C012, C012, C010. Dos semillas compartidas por parejas, 500 transacciones por ronda, cinco conexiones, un hilo y tasa objetivo 100/s.",
+    "mediciones": {"transacciones": 2000, "errores": 0, "planes": 56, "escrituras": 88},
+    "tps_c010": [95.560252, 104.889156],
+    "tps_c012": [95.407666, 104.996136],
+    "p95_ms_c010": [16.152, 15.120],
+    "p95_ms_c012": [15.914, 15.629],
+    "medianas_reprogramacion_ms": {"C010": 9.058, "C012": 10.200},
+    "dictamen": "El throughput pareado varió menos del 0,2 %. El p95 bajó en una pareja y subió en la otra. Se observaron aumentos y reducciones de latencia de escritura en muestras cortas. Con este alcance no se demostró una regresión crítica ni se justificaron nuevas migraciones.",
+    "limitacion": "Latencia del cliente bajo tasa objetivo. Las mediciones de escritura son cuatro por operación y versión. La comparación no representa saturación, producción, concurrencia intensa de escrituras ni equivalencia estadística.",
+    "evidencia_privada": "fgh_comparativo_6cd3da66dd644c51a90122a7bf2bb705"
+  }
+}

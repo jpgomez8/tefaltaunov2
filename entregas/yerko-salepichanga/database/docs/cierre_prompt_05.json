@@ -1,0 +1,88 @@
+{
+  "prompt": "05",
+  "fecha": "2026-12-08",
+  "release": "v1.0.0-rc.1",
+  "base": "salepichanga_db",
+  "version": "PostgreSQL 18.6",
+  "migracion": "C012",
+  "cierre": {
+    "I": "Cerrada con condiciones de infraestructura",
+    "J": "Cerrada con condiciones de infraestructura",
+    "K": "Cerrada. Candidata local y no publicada.",
+    "L": "No iniciada"
+  },
+  "acumulado": {
+    "ejecuciones": 669,
+    "aprobadas": 646,
+    "fallidas_funcionales": 2,
+    "fallidas_instrumentales": 10,
+    "observaciones": 11,
+    "nuevas_aprobadas": 39,
+    "nuevas_instrumentales": 1,
+    "metodo": "629 del Prompt 04 + 21 ejecuciones de regresión e instalación + 9 controles de aceptación + 1 intento instrumental de monitoreo + 8 controles autenticados aislados y 1 control HBA de origen. El ensayo exploratorio previo al punto de entrada se conserva fuera del recuento."
+  },
+  "respaldos": {
+    "inventariados": 14,
+    "completo": {
+      "formato": "Custom",
+      "bytes": 112266,
+      "ms": 592
+    },
+    "schema": {
+      "formato": "SQL",
+      "bytes": 86512
+    },
+    "roles": {
+      "formato": "SQL",
+      "roles": 3,
+      "bytes": 472
+    },
+    "captura_total_ms": 1878
+  },
+  "recuperacion": {
+    "metodo": "Restauración lógica en clúster nuevo",
+    "instalacion_limpia_filas": 0,
+    "restauracion_filas": 32,
+    "huellas_coincidentes": 12,
+    "restauracion_ms": 2526,
+    "instalacion_limpia_ms": 2486,
+    "ensayo_total_ms": 17499,
+    "estado_aislado": "Clústeres de ensayo detenidos"
+  },
+  "monitoreo": {
+    "secciones_verificadas": 8,
+    "modo": "Solo lectura",
+    "tls_local": false,
+    "archivo_wal_local": false
+  },
+  "hallazgos": {
+    "total": 20,
+    "corregidos_en_origen": 13,
+    "mitigados": 3,
+    "dependientes_de_integracion": 3,
+    "descartados": 1,
+    "nuevos_funcionales": 0,
+    "condiciones": [
+      "F-09",
+      "F-13",
+      "B-N01"
+    ]
+  },
+  "residual": [
+    "RPO/RTO comerciales, retención, cifrado externo y PITR requieren decisión e infraestructura.",
+    "El entorno local escucha en todas las interfaces y tiene TLS apagado. Las reglas HBA TCP verificadas admiten solo loopback. Validar firewall y TLS antes de habilitar accesos remotos.",
+    "La procedencia de filas históricas permanece sin confirmar. Se conservó el contenido.",
+    "La instalación limpia contiene estructura y ACL; la carga de catálogos de referencia requiere fuentes aprobadas.",
+    "Integración autenticada y escritura de negocio siguen restringidas."
+  ],
+  "fuentes": [
+    "checks_etapas_i_j_k.csv",
+    "evidencia_recuperacion_c012.json",
+    "evidencia_monitoreo_c012.json",
+    "evidencia_ensayo_prompt_05.csv",
+    "evidencia_final_prompt_05.csv",
+    "historial_c001_c012.json",
+    "progreso_etapas.csv",
+    "../releases/v1.0.0-rc.1.json"
+  ]
+}

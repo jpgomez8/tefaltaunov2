@@ -1,0 +1,205 @@
+{
+  "vigencia": "C012 en origen. La atribución técnica está desplegada y la escritura aplicativa continúa restringida.",
+  "guardas_concurrencia": {
+    "C011": "READ COMMITTED es la ruta operativa de escritura. REPEATABLE READ devuelve 0A000 en las cinco tablas críticas.",
+    "C012": "Mantener orden encuentro antes de inscripción. Una edición con encuentro ocupado puede devolver 55P03.",
+    "reintentos": "Para 40001 o 40P01, efectuar ROLLBACK y reintentar toda la transacción de forma acotada. Para 55P03, aplicar el contrato de idempotencia. Para 57P01, comprobar el resultado al reconectar antes de repetir."
+  },
+  "observacion_sesiones": "El esquema guarda usuario_id, token_hash, timestamps de expiración, revocación y actividad. No se observó un emisor ni un verificador que defina cómo se deriva el hash o cómo se valida la autenticación. Un UUID, un hash almacenado y el rol de conexión no se aceptan como credenciales de usuario.",
+  "rol_pool": {
+    "nombre": "comunidad_deportiva_app",
+    "habilitado": [
+      "CONNECT",
+      "USAGE en public",
+      "TEMP conforme a la ACL existente",
+      "EXECUTE de public.consultar_cupos_publicados(uuid)"
+    ],
+    "prohibido": [
+      "DML y lectura directa en tablas protegidas",
+      "EXECUTE de escrituras y auxiliares internos",
+      "SET ROLE al propietario o al ejecutor de cupos",
+      "emitir sesiones o modificar auditoría"
+    ],
+    "credenciales": "Usar credencial dedicada del gestor de secretos, rotada y fuera del repositorio. Mantener separadas las conexiones de mantenimiento, migración y autenticación."
+  },
+  "consulta": {
+    "firma": "public.consultar_cupos_publicados(p_encuentro uuid) RETURNS integer",
+    "contrato": "NULL significa UUID inexistente o encuentro no publicado. Cero significa publicado y sin cupos efectivos. La consulta no transporta identidad ni expone contenido de tablas.",
+    "sqlstate": {
+      "exito": "00000",
+      "uuid_invalido": "22P02 al convertir el parámetro",
+      "sin_privilegio": "42501"
+    }
+  },
+  "autenticacion_futura": {
+    "emisor": "El componente de autenticación identifica al usuario, emite un secreto opaco de alta entropía mediante un generador criptográfico y utiliza un rol separado del pool de negocio. PostgreSQL conserva un verificador y no entrega su valor al pool. Definir formato y migración de hashes de forma explícita antes de incorporar emisores.",
+    "validacion": "La interfaz recibe el secreto opaco, no su hash ni un UUID como prueba. Verificar correspondencia del secreto, expiración estricta (instante menor a expira_en), revocación nula y usuario activo. Resolver el actor desde la sesión validada y comprobar la autorización sobre la entidad. Usar el mismo contexto y transacción para comprobación y operación.",
+    "transaccion_pool": "Una llamada por comando, credencial enlazada como parámetro y descartada tras validar. Derivar el actor dentro de la operación. No transportar un actor verificado en un ajuste modificable por el aplicativo. Asegurar limpieza al cerrar la transacción o devolver la conexión al pool; mantener una transacción por operación y registrar el resultado antes de reintentar cuando corresponda.",
+    "errores_propuestos": "28000 para credencial rechazada (sin revelar si expiró, se revocó o no existía), 42501 para actor autenticado sin autorización, 22023 para argumentos inválidos. Conservar los SQLSTATE transaccionales de PostgreSQL para reintentos, incluidos 40001 y 40P01. Los comandos existentes se mantienen internos y sus errores no son un contrato público de escritura.",
+    "registro": "Registrar actor solo tras validación. Conservar tanto rol de conexión como rol de ejecución. La identificación de mantenimiento y administración debe derivarse de roles técnicos separados y de un mecanismo de ejecución autorizado. Los datos históricos mantienen actor desconocido.",
+    "criterios": [
+      "Válida, inexistente, vencida, revocada, usuario inactivo y verificador almacenado no sirven como sustituto de la credencial.",
+      "Permitir solo los comandos y entidades del actor autorizado; conservar identidad en cascadas y rollback.",
+      "Reutilizar la misma conexión física entre dos actores tras commit, rollback y error; comprobar que no hay contexto residual.",
+      "Comprobar aislamiento entre cuentas por cada operación habilitada, privilegios por rol y que ni secretos ni verificadores lleguen a auditoría, errores o logs.",
+      "Antes de habilitar cada comando confirmar el emisor real, el algoritmo de verificación y las transacciones con sesiones emitidas por ese sistema."
+    ]
+  },
+  "matriz_funciones": [
+    {
+      "firma": "public.actualizar_fecha_modificacion()",
+      "retorno": "trigger",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "trigger"
+    },
+    {
+      "firma": "public.asignar_encuentro_reconfirmacion()",
+      "retorno": "trigger",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "trigger"
+    },
+    {
+      "firma": "public.cancelar_encuentro(uuid,uuid,text)",
+      "retorno": "public.encuentros",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "escritura autenticada pendiente"
+    },
+    {
+      "firma": "public.cancelar_inscripciones_encuentro()",
+      "retorno": "trigger",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "trigger"
+    },
+    {
+      "firma": "public.cerrar_convocatoria(uuid,uuid)",
+      "retorno": "public.encuentros",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "escritura autenticada pendiente"
+    },
+    {
+      "firma": "public.confirmar_inscripcion(uuid,uuid)",
+      "retorno": "public.inscripciones",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "escritura autenticada pendiente"
+    },
+    {
+      "firma": "public.dar_baja_inscripcion(uuid,uuid)",
+      "retorno": "public.inscripciones",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "escritura autenticada pendiente"
+    },
+    {
+      "firma": "public.finalizar_encuentro(uuid,uuid)",
+      "retorno": "public.encuentros",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "escritura autenticada pendiente"
+    },
+    {
+      "firma": "public.publicar_encuentro(uuid,uuid)",
+      "retorno": "public.encuentros",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "escritura autenticada pendiente"
+    },
+    {
+      "firma": "public.registrar_auditoria()",
+      "retorno": "trigger",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "trigger"
+    },
+    {
+      "firma": "public.reprogramar_encuentro(uuid,uuid,uuid,text,timestamp with time zone,timestamp with time zone,timestamp with time zone,integer)",
+      "retorno": "uuid",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "escritura autenticada pendiente"
+    },
+    {
+      "firma": "public.responder_reconfirmacion(uuid,uuid,uuid,boolean)",
+      "retorno": "text",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "escritura autenticada pendiente"
+    },
+    {
+      "firma": "public.validar_asistencia()",
+      "retorno": "trigger",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "trigger"
+    },
+    {
+      "firma": "public.validar_capacidad_encuentro()",
+      "retorno": "trigger",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "trigger"
+    },
+    {
+      "firma": "public.validar_ciclo_encuentro()",
+      "retorno": "trigger",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "trigger"
+    },
+    {
+      "firma": "public.validar_cupo_inscripcion()",
+      "retorno": "trigger",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "trigger"
+    },
+    {
+      "firma": "public.consultar_cupos_publicados(uuid)",
+      "retorno": "integer",
+      "app": true,
+      "owner": "salepichanga_consulta_cupos",
+      "categoria": "consulta pública autorizada"
+    },
+    {
+      "firma": "public.confirmacion_vigente(uuid,timestamp with time zone,boolean)",
+      "retorno": "boolean",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "interna"
+    },
+    {
+      "firma": "public.obtener_cupos_disponibles(uuid)",
+      "retorno": "integer",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "interna"
+    },
+    {
+      "firma": "public.obtener_cupos_efectivos(uuid)",
+      "retorno": "integer",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "interna"
+    },
+    {
+      "firma": "public.reconfirmaciones_pendientes(uuid,timestamp with time zone)",
+      "retorno": "boolean",
+      "app": false,
+      "owner": "salepichanga_owner",
+      "categoria": "interna"
+    }
+  ],
+  "c010_propuesta": {
+    "agrega": [
+      "public.registrar_contexto_tecnico() RETURNS trigger",
+      "public.auditar_revision_horario() RETURNS trigger"
+    ],
+    "privilegios_app": "Sin EXECUTE nuevo. Sin acceso directo a auditoría.",
+    "limite": "Registra identidades técnicas PostgreSQL. El actor de negocio continúa desconocido mientras no exista autenticación verificable."
+  }
+}

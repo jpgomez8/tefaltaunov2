@@ -1,0 +1,17 @@
+fase,id,prueba,esperado,obtenido,sqlstate,resultado
+antes,C001-01,Confirmación y saldo físico,Inscripción confirmada y un cupo restante,Inscripción confirmada y un cupo restante,,APROBADA
+antes,C001-02,Cascada y marcas temporales,Dos inscripciones canceladas; actualizado_en y confirmación histórica conservadas,Dos inscripciones canceladas; actualizado_en y confirmación histórica conservadas,,APROBADA
+antes,C001-03,Auditoría de la cancelación,Tres entradas de auditoría nuevas,Tres entradas de auditoría nuevas,,APROBADA
+antes,C001-04,Reintento de cancelación,Fecha y motivo conservados; sin entradas nuevas,Fecha y motivo conservados; sin entradas nuevas,,APROBADA
+antes,C001-05,Reversión de los datos de prueba,Sin encuentro sintético ni su auditoría después de ROLLBACK,Sin encuentro sintético ni su auditoría después de ROLLBACK,,APROBADA
+despues,C001-01,Confirmación y saldo físico,Inscripción confirmada y un cupo restante,Inscripción confirmada y un cupo restante,,APROBADA
+despues,C001-02,Cascada y marcas temporales,Dos inscripciones canceladas; actualizado_en y confirmación histórica conservadas,Dos inscripciones canceladas; actualizado_en y confirmación histórica conservadas,,APROBADA
+despues,C001-03,Auditoría de la cancelación,Tres entradas de auditoría nuevas,Tres entradas de auditoría nuevas,,APROBADA
+despues,C001-04,Reintento de cancelación,Fecha y motivo conservados; sin entradas nuevas,Fecha y motivo conservados; sin entradas nuevas,,APROBADA
+despues,C001-05,Reversión de los datos de prueba,Sin encuentro sintético ni su auditoría después de ROLLBACK,Sin encuentro sintético ni su auditoría después de ROLLBACK,,APROBADA
+tras_reversion,C001-01,Confirmación y saldo físico,Inscripción confirmada y un cupo restante,Inscripción confirmada y un cupo restante,,APROBADA
+tras_reversion,C001-02,Cascada y marcas temporales,Dos inscripciones canceladas; actualizado_en y confirmación histórica conservadas,Dos inscripciones canceladas; actualizado_en y confirmación histórica conservadas,,APROBADA
+tras_reversion,C001-03,Auditoría de la cancelación,Tres entradas de auditoría nuevas,Tres entradas de auditoría nuevas,,APROBADA
+tras_reversion,C001-04,Reintento de cancelación,Fecha y motivo conservados; sin entradas nuevas,Fecha y motivo conservados; sin entradas nuevas,,APROBADA
+tras_reversion,C001-05,Reversión de los datos de prueba,Sin encuentro sintético ni su auditoría después de ROLLBACK,Sin encuentro sintético ni su auditoría después de ROLLBACK,,APROBADA
+tras_reversion,C001-FIRMA,Definición original restaurada,7a075dce08bc9933c02e67b26f9a59df,7a075dce08bc9933c02e67b26f9a59df,,APROBADA

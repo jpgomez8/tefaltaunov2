@@ -1,0 +1,8 @@
+origen,PENDIENTE,CONFIRMADA,RECHAZADA,RETIRADA,VENCIDA,BAJA_JUGADOR,CANCELADA_PARTIDO
+PENDIENTE,Mismo estado,Permitida con guardas,Permitida,Permitida,Permitida,Prohibida,Permitida
+CONFIRMADA,Prohibida,Mismo estado,Prohibida,Prohibida,Prohibida,Permitida con guarda temporal,Permitida
+RECHAZADA,Prohibida,Prohibida,Mismo estado,Prohibida,Prohibida,Prohibida,Prohibida
+RETIRADA,Prohibida,Prohibida,Prohibida,Mismo estado,Prohibida,Prohibida,Prohibida
+VENCIDA,Prohibida,Prohibida,Prohibida,Prohibida,Mismo estado,Prohibida,Prohibida
+BAJA_JUGADOR,Prohibida,Prohibida,Prohibida,Prohibida,Prohibida,Mismo estado,Prohibida
+CANCELADA_PARTIDO,Prohibida,Prohibida,Prohibida,Prohibida,Prohibida,Prohibida,Mismo estado

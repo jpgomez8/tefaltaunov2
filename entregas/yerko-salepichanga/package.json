@@ -1,0 +1,61 @@
+{
+  "name": "salepichanga-backend",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.11 <25"
+  },
+  "scripts": {
+    "prisma:pull": "prisma db pull --config prisma7.config.ts",
+    "prisma:generate": "prisma generate --config prisma7.config.ts",
+    "start": "node dist/main.js",
+    "start:dev": "npm run build && node --watch dist/main.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test prisma7.config.ts",
+    "format:check": "prettier --check src test prisma7.config.ts",
+    "test": "jest --runInBand",
+    "test:integration": "jest --runInBand --testMatch **/*.integration.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11",
+    "@nestjs/config": "^4",
+    "@nestjs/core": "^11",
+    "@nestjs/platform-express": "^11",
+    "@nestjs/swagger": "^11",
+    "@nestjs/throttler": "6.8.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "argon2": "0.45.2",
+    "class-transformer": "^0.5",
+    "class-validator": "^0.14",
+    "cookie-parser": "1.4.7",
+    "express": "^5",
+    "helmet": "9.0.0",
+    "pg": "^8",
+    "reflect-metadata": "^0.2",
+    "rxjs": "^7"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11",
+    "@types/cookie-parser": "1.4.10",
+    "@types/express": "^5",
+    "@types/jest": "^30",
+    "@types/node": "^24",
+    "@types/pg": "^8",
+    "@types/supertest": "^6",
+    "eslint": "^10",
+    "jest": "^30",
+    "prettier": "^3",
+    "prisma": "7.10.1",
+    "supertest": "^7",
+    "ts-jest": "^29",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
+  }
+}

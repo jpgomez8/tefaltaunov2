@@ -1,0 +1,79 @@
+erDiagram
+    actividades {
+        uuid id PK
+    }
+    asistencias {
+        uuid id PK
+        uuid inscripcion_id FK
+        uuid registrada_por FK
+        uuid resuelta_por FK
+    }
+    auditoria {
+        uuid id PK
+        uuid usuario_id FK
+    }
+    comunas {
+        uuid id PK
+    }
+    encuentros {
+        uuid id PK
+        uuid organizador_id FK
+        uuid actividad_id FK
+        uuid lugar_id FK
+    }
+    inscripciones {
+        uuid id PK
+        uuid encuentro_id FK
+        uuid usuario_id FK
+        uuid resuelta_por FK
+    }
+    lugares {
+        uuid id PK
+        uuid comuna_id FK
+    }
+    reconfirmaciones {
+        uuid reprogramacion_id PK,FK
+        uuid inscripcion_id PK,FK
+        uuid encuentro_id FK
+    }
+    reportes {
+        uuid id PK
+        uuid encuentro_id FK
+        uuid denunciante_id FK
+        uuid denunciado_id FK
+        uuid moderador_id FK
+    }
+    reprogramaciones {
+        uuid id PK
+        uuid encuentro_id FK
+        uuid responsable_id FK
+    }
+    sesiones {
+        uuid id PK
+        uuid usuario_id FK
+    }
+    usuarios {
+        uuid id PK
+    }
+    inscripciones ||..o| asistencias : "fk_asistencia_inscripcion"
+    usuarios o|..o{ asistencias : "fk_asistencia_registrador"
+    usuarios o|..o{ asistencias : "fk_asistencia_responsable"
+    usuarios o|..o{ auditoria : "fk_auditoria_usuario"
+    actividades ||..o{ encuentros : "fk_encuentro_actividad"
+    lugares ||..o{ encuentros : "fk_encuentro_lugar"
+    usuarios ||..o{ encuentros : "fk_encuentro_organizador"
+    encuentros ||..o{ inscripciones : "fk_inscripcion_encuentro"
+    usuarios o|..o{ inscripciones : "fk_inscripcion_responsable"
+    usuarios ||..o{ inscripciones : "fk_inscripcion_usuario"
+    comunas ||..o{ lugares : "fk_lugar_comuna"
+    inscripciones ||..o{ reconfirmaciones : "fk_reconfirmacion_inscripcion_encuentro"
+    reprogramaciones ||..o{ reconfirmaciones : "fk_reconfirmacion_revision_encuentro"
+    inscripciones ||..o{ reconfirmaciones : "reconfirmaciones_inscripcion_id_fkey"
+    reprogramaciones ||..o{ reconfirmaciones : "reconfirmaciones_reprogramacion_id_fkey"
+    usuarios o|..o{ reportes : "fk_reporte_denunciado"
+    usuarios ||..o{ reportes : "fk_reporte_denunciante"
+    encuentros ||..o{ reportes : "fk_reporte_encuentro"
+    usuarios o|..o{ reportes : "fk_reporte_moderador"
+    encuentros ||..o{ reprogramaciones : "reprogramaciones_encuentro_id_fkey"
+    usuarios ||..o{ reprogramaciones : "reprogramaciones_responsable_id_fkey"
+    usuarios ||..o{ sesiones : "fk_sesion_usuario"

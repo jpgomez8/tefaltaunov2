@@ -1,0 +1,67 @@
+{
+  "fecha": "2026-12-05",
+  "etapa": "A",
+  "dictamen": "APROBADA CON OBSERVACIONES",
+  "origen": {
+    "base": "salepichanga_db",
+    "esquema": "public",
+    "servidor": "PostgreSQL 18.6, Windows x86-64",
+    "zona_horaria": "America/Santiago",
+    "rol_de_diagnostico": "postgres",
+    "transaccion_solo_lectura": true,
+    "sesiones_adicionales": 1,
+    "sesiones_adicionales_con_transaccion_abierta": 0
+  },
+  "inventario": {
+    "tablas": 10,
+    "columnas": 117,
+    "restricciones": 132,
+    "claves_foraneas": 16,
+    "indices": 41,
+    "funciones": 11,
+    "triggers_de_usuario": 16,
+    "diferencias_en_conteos_historicos": 0,
+    "diferencias_en_nombres_historicos_de_tablas_y_funciones": 0,
+    "indices_invalidos_o_inactivos": 0,
+    "restricciones_no_validadas_o_no_aplicadas": 0,
+    "triggers_de_usuario_deshabilitados": 0
+  },
+  "seguridad_observada": {
+    "tablas_propiedad_de_postgres": 10,
+    "funciones_propiedad_de_postgres": 11,
+    "funciones_security_invoker": 11,
+    "funciones_con_search_path_explicito": 0,
+    "funciones_con_execute_para_public": 7,
+    "funciones_con_execute_efectivo_para_app": 7,
+    "tablas_con_algun_privilegio_de_tabla_evaluado_para_app": 0,
+    "tablas_con_rls": 0,
+    "politicas_rls": 0,
+    "app_connect": true,
+    "app_temp": true,
+    "app_usage_public": true,
+    "app_create_public": false
+  },
+  "recuperacion": {
+    "respaldo_completo_bytes": 61665,
+    "respaldo_estructura_bytes": 54971,
+    "respaldo_roles_bytes": 680,
+    "respaldo_roles_sin_verificadores_de_contrasenas": true,
+    "restauracion_completa_estructura_y_roles_ejecutada": true,
+    "tablas_comparadas_por_conteo_exacto": 10,
+    "filas_totales_por_instancia": 32,
+    "tablas_con_diferencia_de_conteo": 0,
+    "restricciones_con_distinta_representacion_de_casts": 6,
+    "diferencias_de_restricciones_tras_normalizar_esos_casts": 0,
+    "atributos_de_roles_y_acl_comparadas_coinciden": true,
+    "duracion_del_ensayo_y_comparacion_inicial_segundos": 9.69,
+    "cluster_aislado_detenido_al_finalizar": true
+  },
+  "observaciones": [
+    "Los conteos comparan origen y destino en consultas separadas. La prueba no compara el contenido fila a fila.",
+    "La clasificación de los registros como sintéticos requiere información de procedencia.",
+    "La comparación histórica se limita a los nombres y conteos disponibles.",
+    "La recuperación de credenciales de roles queda fuera del ensayo de restauración.",
+    "El respaldo histórico de estructura no formó parte del ensayo de los respaldos nuevos.",
+    "Los 17 hallazgos históricos permanecen abiertos. El siguiente bloque es el Check 4.6.1.3."
+  ]
+}

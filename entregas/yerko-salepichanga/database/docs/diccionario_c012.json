@@ -1,0 +1,3533 @@
+[
+  {
+    "tabla": "actividades",
+    "proposito": "Catálogo de actividades deportivas",
+    "reglas": "Nombres y estados del catálogo; consultar restricciones",
+    "propietario": "salepichanga_owner",
+    "acl": [
+      "salepichanga_owner=arwdDxtm/salepichanga_owner"
+    ],
+    "rls": false,
+    "columnas": [
+      {
+        "columna": "id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": "gen_random_uuid()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "nombre",
+        "tipo": "character varying(100)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "slug",
+        "tipo": "character varying(100)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "descripcion",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "icono",
+        "tipo": "character varying(255)",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "activo",
+        "tipo": "boolean",
+        "nullable": false,
+        "valor_o_expresion": "true",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "creado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "actualizado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      }
+    ],
+    "restricciones": [
+      {
+        "tipo": "n",
+        "tabla": "actividades",
+        "nombre": "actividades_activo_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL activo"
+      },
+      {
+        "tipo": "n",
+        "tabla": "actividades",
+        "nombre": "actividades_actualizado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL actualizado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "actividades",
+        "nombre": "actividades_creado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL creado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "actividades",
+        "nombre": "actividades_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "actividades",
+        "nombre": "actividades_nombre_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL nombre"
+      },
+      {
+        "tipo": "n",
+        "tabla": "actividades",
+        "nombre": "actividades_slug_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL slug"
+      },
+      {
+        "tipo": "p",
+        "tabla": "actividades",
+        "nombre": "actividades_pkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "PRIMARY KEY (id)"
+      },
+      {
+        "tipo": "u",
+        "tabla": "actividades",
+        "nombre": "actividades_nombre_key",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "UNIQUE (nombre)"
+      },
+      {
+        "tipo": "u",
+        "tabla": "actividades",
+        "nombre": "actividades_slug_key",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "UNIQUE (slug)"
+      }
+    ],
+    "indices": [
+      {
+        "listo": true,
+        "tabla": "actividades",
+        "activo": true,
+        "nombre": "actividades_nombre_key",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX actividades_nombre_key ON public.actividades USING btree (nombre)"
+      },
+      {
+        "listo": true,
+        "tabla": "actividades",
+        "activo": true,
+        "nombre": "actividades_pkey",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX actividades_pkey ON public.actividades USING btree (id)"
+      },
+      {
+        "listo": true,
+        "tabla": "actividades",
+        "activo": true,
+        "nombre": "actividades_slug_key",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX actividades_slug_key ON public.actividades USING btree (slug)"
+      }
+    ],
+    "triggers": [
+      {
+        "tabla": "actividades",
+        "nombre": "trg_actividades_actualizado",
+        "funcion": "public.actualizar_fecha_modificacion()",
+        "definicion": "CREATE TRIGGER trg_actividades_actualizado BEFORE UPDATE ON public.actividades FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+        "habilitacion": "O"
+      }
+    ]
+  },
+  {
+    "tabla": "asistencias",
+    "proposito": "Registro y resolución de asistencia por inscripción",
+    "reglas": "Única por inscripción; inscripción confirmada vigente y encuentro finalizado",
+    "propietario": "salepichanga_owner",
+    "acl": [
+      "salepichanga_owner=arwdDxtm/salepichanga_owner"
+    ],
+    "rls": false,
+    "columnas": [
+      {
+        "columna": "id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": "gen_random_uuid()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "inscripcion_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "estado",
+        "tipo": "character varying(20)",
+        "nullable": false,
+        "valor_o_expresion": "'SIN_VERIFICAR'::character varying",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "registrada_por",
+        "tipo": "uuid",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "registrada_en",
+        "tipo": "timestamp with time zone",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "observaciones",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "revision_solicitada_en",
+        "tipo": "timestamp with time zone",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "motivo_revision",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "resuelta_por",
+        "tipo": "uuid",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "resuelta_en",
+        "tipo": "timestamp with time zone",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "motivo_resolucion",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "creado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "actualizado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      }
+    ],
+    "restricciones": [
+      {
+        "tipo": "c",
+        "tabla": "asistencias",
+        "nombre": "chk_asistencia_estado",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((estado)::text = ANY ((ARRAY['SIN_VERIFICAR'::character varying, 'PRESENTE'::character varying, 'AUSENTE'::character varying, 'EN_REVISION'::character varying])::text[])))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "asistencias",
+        "nombre": "chk_asistencia_registro",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK ((((estado)::text = 'SIN_VERIFICAR'::text) OR ((registrada_por IS NOT NULL) AND (registrada_en IS NOT NULL))))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "asistencias",
+        "nombre": "chk_asistencia_revision",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK ((((estado)::text <> 'EN_REVISION'::text) OR ((revision_solicitada_en IS NOT NULL) AND (motivo_revision IS NOT NULL))))"
+      },
+      {
+        "tipo": "f",
+        "tabla": "asistencias",
+        "nombre": "fk_asistencia_inscripcion",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (inscripcion_id) REFERENCES public.inscripciones(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "f",
+        "tabla": "asistencias",
+        "nombre": "fk_asistencia_registrador",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (registrada_por) REFERENCES public.usuarios(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "f",
+        "tabla": "asistencias",
+        "nombre": "fk_asistencia_responsable",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (resuelta_por) REFERENCES public.usuarios(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "n",
+        "tabla": "asistencias",
+        "nombre": "asistencias_actualizado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL actualizado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "asistencias",
+        "nombre": "asistencias_creado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL creado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "asistencias",
+        "nombre": "asistencias_estado_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL estado"
+      },
+      {
+        "tipo": "n",
+        "tabla": "asistencias",
+        "nombre": "asistencias_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "asistencias",
+        "nombre": "asistencias_inscripcion_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL inscripcion_id"
+      },
+      {
+        "tipo": "p",
+        "tabla": "asistencias",
+        "nombre": "asistencias_pkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "PRIMARY KEY (id)"
+      },
+      {
+        "tipo": "u",
+        "tabla": "asistencias",
+        "nombre": "asistencias_inscripcion_id_key",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "UNIQUE (inscripcion_id)"
+      }
+    ],
+    "indices": [
+      {
+        "listo": true,
+        "tabla": "asistencias",
+        "activo": true,
+        "nombre": "asistencias_inscripcion_id_key",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX asistencias_inscripcion_id_key ON public.asistencias USING btree (inscripcion_id)"
+      },
+      {
+        "listo": true,
+        "tabla": "asistencias",
+        "activo": true,
+        "nombre": "asistencias_pkey",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX asistencias_pkey ON public.asistencias USING btree (id)"
+      },
+      {
+        "listo": true,
+        "tabla": "asistencias",
+        "activo": true,
+        "nombre": "idx_asistencias_registrada_por",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_asistencias_registrada_por ON public.asistencias USING btree (registrada_por)"
+      },
+      {
+        "listo": true,
+        "tabla": "asistencias",
+        "activo": true,
+        "nombre": "idx_asistencias_resuelta_por",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_asistencias_resuelta_por ON public.asistencias USING btree (resuelta_por)"
+      },
+      {
+        "listo": true,
+        "tabla": "asistencias",
+        "activo": true,
+        "nombre": "idx_asistencias_revision",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_asistencias_revision ON public.asistencias USING btree (revision_solicitada_en) WHERE ((estado)::text = 'EN_REVISION'::text)"
+      }
+    ],
+    "triggers": [
+      {
+        "tabla": "asistencias",
+        "nombre": "trg_asistencias_actualizado",
+        "funcion": "public.actualizar_fecha_modificacion()",
+        "definicion": "CREATE TRIGGER trg_asistencias_actualizado BEFORE UPDATE ON public.asistencias FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "asistencias",
+        "nombre": "trg_asistencias_aislamiento_escritura",
+        "funcion": "public.rechazar_escritura_repeatable_read()",
+        "definicion": "CREATE TRIGGER trg_asistencias_aislamiento_escritura BEFORE INSERT OR DELETE OR UPDATE ON public.asistencias FOR EACH STATEMENT EXECUTE FUNCTION public.rechazar_escritura_repeatable_read()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "asistencias",
+        "nombre": "trg_asistencias_auditoria",
+        "funcion": "public.registrar_auditoria()",
+        "definicion": "CREATE TRIGGER trg_asistencias_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.asistencias FOR EACH ROW EXECUTE FUNCTION public.registrar_auditoria()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "asistencias",
+        "nombre": "trg_asistencias_validar",
+        "funcion": "public.validar_asistencia()",
+        "definicion": "CREATE TRIGGER trg_asistencias_validar BEFORE INSERT OR UPDATE ON public.asistencias FOR EACH ROW EXECUTE FUNCTION public.validar_asistencia()",
+        "habilitacion": "O"
+      }
+    ]
+  },
+  {
+    "tabla": "auditoria",
+    "proposito": "Historial de eventos, valores previos y nuevos, y roles técnicos",
+    "reglas": "Entradas históricas sin actor conservadas; C010 registra roles técnicos",
+    "propietario": "salepichanga_owner",
+    "acl": [
+      "salepichanga_owner=arwdDxtm/salepichanga_owner"
+    ],
+    "rls": false,
+    "columnas": [
+      {
+        "columna": "id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": "gen_random_uuid()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "usuario_id",
+        "tipo": "uuid",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "entidad",
+        "tipo": "character varying(100)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "entidad_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "accion",
+        "tipo": "character varying(50)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "datos_anteriores",
+        "tipo": "jsonb",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "datos_nuevos",
+        "tipo": "jsonb",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "motivo",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "direccion_ip",
+        "tipo": "inet",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "user_agent",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "creado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "rol_conexion",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "rol_ejecucion",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      }
+    ],
+    "restricciones": [
+      {
+        "tipo": "c",
+        "tabla": "auditoria",
+        "nombre": "chk_auditoria_roles_tecnicos",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((rol_conexion IS NULL) = (rol_ejecucion IS NULL)))"
+      },
+      {
+        "tipo": "f",
+        "tabla": "auditoria",
+        "nombre": "fk_auditoria_usuario",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (usuario_id) REFERENCES public.usuarios(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "n",
+        "tabla": "auditoria",
+        "nombre": "auditoria_accion_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL accion"
+      },
+      {
+        "tipo": "n",
+        "tabla": "auditoria",
+        "nombre": "auditoria_creado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL creado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "auditoria",
+        "nombre": "auditoria_entidad_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL entidad_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "auditoria",
+        "nombre": "auditoria_entidad_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL entidad"
+      },
+      {
+        "tipo": "n",
+        "tabla": "auditoria",
+        "nombre": "auditoria_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL id"
+      },
+      {
+        "tipo": "p",
+        "tabla": "auditoria",
+        "nombre": "auditoria_pkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "PRIMARY KEY (id)"
+      }
+    ],
+    "indices": [
+      {
+        "listo": true,
+        "tabla": "auditoria",
+        "activo": true,
+        "nombre": "auditoria_pkey",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX auditoria_pkey ON public.auditoria USING btree (id)"
+      },
+      {
+        "listo": true,
+        "tabla": "auditoria",
+        "activo": true,
+        "nombre": "idx_auditoria_entidad",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_auditoria_entidad ON public.auditoria USING btree (entidad, entidad_id, creado_en DESC)"
+      },
+      {
+        "listo": true,
+        "tabla": "auditoria",
+        "activo": true,
+        "nombre": "idx_auditoria_fecha",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_auditoria_fecha ON public.auditoria USING btree (creado_en DESC)"
+      },
+      {
+        "listo": true,
+        "tabla": "auditoria",
+        "activo": true,
+        "nombre": "idx_auditoria_usuario",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_auditoria_usuario ON public.auditoria USING btree (usuario_id, creado_en DESC)"
+      }
+    ],
+    "triggers": [
+      {
+        "tabla": "auditoria",
+        "nombre": "trg_auditoria_contexto_tecnico",
+        "funcion": "public.registrar_contexto_tecnico()",
+        "definicion": "CREATE TRIGGER trg_auditoria_contexto_tecnico BEFORE INSERT ON public.auditoria FOR EACH ROW EXECUTE FUNCTION public.registrar_contexto_tecnico()",
+        "habilitacion": "O"
+      }
+    ]
+  },
+  {
+    "tabla": "comunas",
+    "proposito": "Catálogo territorial de comunas",
+    "reglas": "Catálogo de referencia; procedencia histórica de valores no confirmada",
+    "propietario": "salepichanga_owner",
+    "acl": [
+      "salepichanga_owner=arwdDxtm/salepichanga_owner"
+    ],
+    "rls": false,
+    "columnas": [
+      {
+        "columna": "id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": "gen_random_uuid()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "codigo_comuna",
+        "tipo": "character varying(10)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "nombre",
+        "tipo": "character varying(100)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "provincia",
+        "tipo": "character varying(100)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "region",
+        "tipo": "character varying(100)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "activo",
+        "tipo": "boolean",
+        "nullable": false,
+        "valor_o_expresion": "true",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "creado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "actualizado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      }
+    ],
+    "restricciones": [
+      {
+        "tipo": "n",
+        "tabla": "comunas",
+        "nombre": "comunas_activo_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL activo"
+      },
+      {
+        "tipo": "n",
+        "tabla": "comunas",
+        "nombre": "comunas_actualizado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL actualizado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "comunas",
+        "nombre": "comunas_codigo_comuna_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL codigo_comuna"
+      },
+      {
+        "tipo": "n",
+        "tabla": "comunas",
+        "nombre": "comunas_creado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL creado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "comunas",
+        "nombre": "comunas_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "comunas",
+        "nombre": "comunas_nombre_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL nombre"
+      },
+      {
+        "tipo": "n",
+        "tabla": "comunas",
+        "nombre": "comunas_provincia_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL provincia"
+      },
+      {
+        "tipo": "n",
+        "tabla": "comunas",
+        "nombre": "comunas_region_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL region"
+      },
+      {
+        "tipo": "p",
+        "tabla": "comunas",
+        "nombre": "comunas_pkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "PRIMARY KEY (id)"
+      },
+      {
+        "tipo": "u",
+        "tabla": "comunas",
+        "nombre": "comunas_codigo_comuna_key",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "UNIQUE (codigo_comuna)"
+      },
+      {
+        "tipo": "u",
+        "tabla": "comunas",
+        "nombre": "uq_comuna_region",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "UNIQUE (nombre, region)"
+      }
+    ],
+    "indices": [
+      {
+        "listo": true,
+        "tabla": "comunas",
+        "activo": true,
+        "nombre": "comunas_codigo_comuna_key",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX comunas_codigo_comuna_key ON public.comunas USING btree (codigo_comuna)"
+      },
+      {
+        "listo": true,
+        "tabla": "comunas",
+        "activo": true,
+        "nombre": "comunas_pkey",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX comunas_pkey ON public.comunas USING btree (id)"
+      },
+      {
+        "listo": true,
+        "tabla": "comunas",
+        "activo": true,
+        "nombre": "idx_comunas_region_provincia",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_comunas_region_provincia ON public.comunas USING btree (region, provincia)"
+      },
+      {
+        "listo": true,
+        "tabla": "comunas",
+        "activo": true,
+        "nombre": "uq_comuna_region",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX uq_comuna_region ON public.comunas USING btree (nombre, region)"
+      }
+    ],
+    "triggers": [
+      {
+        "tabla": "comunas",
+        "nombre": "trg_comunas_actualizado",
+        "funcion": "public.actualizar_fecha_modificacion()",
+        "definicion": "CREATE TRIGGER trg_comunas_actualizado BEFORE UPDATE ON public.comunas FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+        "habilitacion": "O"
+      }
+    ]
+  },
+  {
+    "tabla": "encuentros",
+    "proposito": "Convocatoria, capacidad y horario del encuentro",
+    "reglas": "Ciclo validado por trigger; capacidad positiva y fechas coherentes",
+    "propietario": "salepichanga_owner",
+    "acl": [
+      "salepichanga_owner=arwdDxtm/salepichanga_owner"
+    ],
+    "rls": false,
+    "columnas": [
+      {
+        "columna": "id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": "gen_random_uuid()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "organizador_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "actividad_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "lugar_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "titulo",
+        "tipo": "character varying(150)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "descripcion",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "instrucciones_privadas",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "inicio_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "termino_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "cierre_postulaciones_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "cierre_manual_en",
+        "tipo": "timestamp with time zone",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "zona_horaria",
+        "tipo": "character varying(100)",
+        "nullable": false,
+        "valor_o_expresion": "'America/Santiago'::character varying",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "max_participantes",
+        "tipo": "integer",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "vacantes_ofertadas",
+        "tipo": "integer",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "aporte_clp",
+        "tipo": "integer",
+        "nullable": false,
+        "valor_o_expresion": "0",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "estado",
+        "tipo": "character varying(20)",
+        "nullable": false,
+        "valor_o_expresion": "'BORRADOR'::character varying",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "publicado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "cancelado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "motivo_cancelacion",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "creado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "actualizado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      }
+    ],
+    "restricciones": [
+      {
+        "tipo": "c",
+        "tabla": "encuentros",
+        "nombre": "chk_encuentro_aporte",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK ((aporte_clp >= 0))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "encuentros",
+        "nombre": "chk_encuentro_capacidad",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK ((max_participantes > 0))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "encuentros",
+        "nombre": "chk_encuentro_cierre",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK ((cierre_postulaciones_en <= inicio_en))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "encuentros",
+        "nombre": "chk_encuentro_estado",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((estado)::text = ANY ((ARRAY['BORRADOR'::character varying, 'PUBLICADO'::character varying, 'FINALIZADO'::character varying, 'CANCELADO'::character varying])::text[])))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "encuentros",
+        "nombre": "chk_encuentro_horario",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK ((termino_en > inicio_en))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "encuentros",
+        "nombre": "chk_encuentro_vacantes",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((vacantes_ofertadas > 0) AND (vacantes_ofertadas <= max_participantes)))"
+      },
+      {
+        "tipo": "f",
+        "tabla": "encuentros",
+        "nombre": "fk_encuentro_actividad",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (actividad_id) REFERENCES public.actividades(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "f",
+        "tabla": "encuentros",
+        "nombre": "fk_encuentro_lugar",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (lugar_id) REFERENCES public.lugares(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "f",
+        "tabla": "encuentros",
+        "nombre": "fk_encuentro_organizador",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (organizador_id) REFERENCES public.usuarios(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_actividad_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL actividad_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_actualizado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL actualizado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_aporte_clp_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL aporte_clp"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_cierre_postulaciones_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL cierre_postulaciones_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_creado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL creado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_estado_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL estado"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_inicio_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL inicio_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_lugar_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL lugar_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_max_participantes_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL max_participantes"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_organizador_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL organizador_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_termino_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL termino_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_titulo_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL titulo"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_vacantes_ofertadas_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL vacantes_ofertadas"
+      },
+      {
+        "tipo": "n",
+        "tabla": "encuentros",
+        "nombre": "encuentros_zona_horaria_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL zona_horaria"
+      },
+      {
+        "tipo": "p",
+        "tabla": "encuentros",
+        "nombre": "encuentros_pkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "PRIMARY KEY (id)"
+      }
+    ],
+    "indices": [
+      {
+        "listo": true,
+        "tabla": "encuentros",
+        "activo": true,
+        "nombre": "encuentros_pkey",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX encuentros_pkey ON public.encuentros USING btree (id)"
+      },
+      {
+        "listo": true,
+        "tabla": "encuentros",
+        "activo": true,
+        "nombre": "idx_encuentros_actividad",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_encuentros_actividad ON public.encuentros USING btree (actividad_id)"
+      },
+      {
+        "listo": true,
+        "tabla": "encuentros",
+        "activo": true,
+        "nombre": "idx_encuentros_cierre",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_encuentros_cierre ON public.encuentros USING btree (cierre_postulaciones_en) WHERE ((estado)::text = 'PUBLICADO'::text)"
+      },
+      {
+        "listo": true,
+        "tabla": "encuentros",
+        "activo": true,
+        "nombre": "idx_encuentros_estado_inicio",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_encuentros_estado_inicio ON public.encuentros USING btree (estado, inicio_en, id)"
+      },
+      {
+        "listo": true,
+        "tabla": "encuentros",
+        "activo": true,
+        "nombre": "idx_encuentros_lugar",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_encuentros_lugar ON public.encuentros USING btree (lugar_id, inicio_en)"
+      },
+      {
+        "listo": true,
+        "tabla": "encuentros",
+        "activo": true,
+        "nombre": "idx_encuentros_organizador",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_encuentros_organizador ON public.encuentros USING btree (organizador_id, inicio_en DESC)"
+      }
+    ],
+    "triggers": [
+      {
+        "tabla": "encuentros",
+        "nombre": "trg_encuentros_actualizado",
+        "funcion": "public.actualizar_fecha_modificacion()",
+        "definicion": "CREATE TRIGGER trg_encuentros_actualizado BEFORE UPDATE ON public.encuentros FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "encuentros",
+        "nombre": "trg_encuentros_aislamiento_escritura",
+        "funcion": "public.rechazar_escritura_repeatable_read()",
+        "definicion": "CREATE TRIGGER trg_encuentros_aislamiento_escritura BEFORE INSERT OR DELETE OR UPDATE ON public.encuentros FOR EACH STATEMENT EXECUTE FUNCTION public.rechazar_escritura_repeatable_read()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "encuentros",
+        "nombre": "trg_encuentros_auditoria",
+        "funcion": "public.registrar_auditoria()",
+        "definicion": "CREATE TRIGGER trg_encuentros_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.encuentros FOR EACH ROW EXECUTE FUNCTION public.registrar_auditoria()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "encuentros",
+        "nombre": "trg_encuentros_cancelar_inscripciones",
+        "funcion": "public.cancelar_inscripciones_encuentro()",
+        "definicion": "CREATE TRIGGER trg_encuentros_cancelar_inscripciones AFTER UPDATE OF estado ON public.encuentros FOR EACH ROW WHEN ((((new.estado)::text = 'CANCELADO'::text) AND ((old.estado)::text IS DISTINCT FROM (new.estado)::text))) EXECUTE FUNCTION public.cancelar_inscripciones_encuentro()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "encuentros",
+        "nombre": "trg_encuentros_ciclo",
+        "funcion": "public.validar_ciclo_encuentro()",
+        "definicion": "CREATE TRIGGER trg_encuentros_ciclo BEFORE INSERT OR UPDATE ON public.encuentros FOR EACH ROW EXECUTE FUNCTION public.validar_ciclo_encuentro()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "encuentros",
+        "nombre": "trg_encuentros_validar_capacidad",
+        "funcion": "public.validar_capacidad_encuentro()",
+        "definicion": "CREATE TRIGGER trg_encuentros_validar_capacidad BEFORE INSERT OR UPDATE ON public.encuentros FOR EACH ROW EXECUTE FUNCTION public.validar_capacidad_encuentro()",
+        "habilitacion": "O"
+      }
+    ]
+  },
+  {
+    "tabla": "inscripciones",
+    "proposito": "Participación de usuarios en encuentros",
+    "reglas": "Identidad inmutable; capacidad y transiciones verificadas",
+    "propietario": "salepichanga_owner",
+    "acl": [
+      "salepichanga_owner=arwdDxtm/salepichanga_owner"
+    ],
+    "rls": false,
+    "columnas": [
+      {
+        "columna": "id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": "gen_random_uuid()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "encuentro_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "usuario_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "estado",
+        "tipo": "character varying(30)",
+        "nullable": false,
+        "valor_o_expresion": "'PENDIENTE'::character varying",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "mensaje",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "postulada_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "confirmada_en",
+        "tipo": "timestamp with time zone",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "resuelta_en",
+        "tipo": "timestamp with time zone",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "resuelta_por",
+        "tipo": "uuid",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "cancelada_en",
+        "tipo": "timestamp with time zone",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "motivo_cancelacion",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "actualizado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      }
+    ],
+    "restricciones": [
+      {
+        "tipo": "c",
+        "tabla": "inscripciones",
+        "nombre": "chk_inscripcion_confirmacion",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK ((((estado)::text <> 'CONFIRMADA'::text) OR (confirmada_en IS NOT NULL)))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "inscripciones",
+        "nombre": "chk_inscripcion_estado",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'CONFIRMADA'::character varying, 'RECHAZADA'::character varying, 'RETIRADA'::character varying, 'VENCIDA'::character varying, 'BAJA_JUGADOR'::character varying, 'CANCELADA_PARTIDO'::character varying])::text[])))"
+      },
+      {
+        "tipo": "f",
+        "tabla": "inscripciones",
+        "nombre": "fk_inscripcion_encuentro",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (encuentro_id) REFERENCES public.encuentros(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "f",
+        "tabla": "inscripciones",
+        "nombre": "fk_inscripcion_responsable",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (resuelta_por) REFERENCES public.usuarios(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "f",
+        "tabla": "inscripciones",
+        "nombre": "fk_inscripcion_usuario",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (usuario_id) REFERENCES public.usuarios(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "n",
+        "tabla": "inscripciones",
+        "nombre": "inscripciones_actualizado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL actualizado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "inscripciones",
+        "nombre": "inscripciones_encuentro_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL encuentro_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "inscripciones",
+        "nombre": "inscripciones_estado_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL estado"
+      },
+      {
+        "tipo": "n",
+        "tabla": "inscripciones",
+        "nombre": "inscripciones_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "inscripciones",
+        "nombre": "inscripciones_postulada_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL postulada_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "inscripciones",
+        "nombre": "inscripciones_usuario_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL usuario_id"
+      },
+      {
+        "tipo": "p",
+        "tabla": "inscripciones",
+        "nombre": "inscripciones_pkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "PRIMARY KEY (id)"
+      },
+      {
+        "tipo": "u",
+        "tabla": "inscripciones",
+        "nombre": "uq_inscripcion_encuentro_usuario",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "UNIQUE (encuentro_id, usuario_id)"
+      },
+      {
+        "tipo": "u",
+        "tabla": "inscripciones",
+        "nombre": "uq_inscripcion_id_encuentro",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "UNIQUE (id, encuentro_id)"
+      }
+    ],
+    "indices": [
+      {
+        "listo": true,
+        "tabla": "inscripciones",
+        "activo": true,
+        "nombre": "idx_inscripciones_encuentro_estado",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_inscripciones_encuentro_estado ON public.inscripciones USING btree (encuentro_id, estado)"
+      },
+      {
+        "listo": true,
+        "tabla": "inscripciones",
+        "activo": true,
+        "nombre": "idx_inscripciones_resuelta_por",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_inscripciones_resuelta_por ON public.inscripciones USING btree (resuelta_por)"
+      },
+      {
+        "listo": true,
+        "tabla": "inscripciones",
+        "activo": true,
+        "nombre": "idx_inscripciones_usuario_estado",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_inscripciones_usuario_estado ON public.inscripciones USING btree (usuario_id, estado)"
+      },
+      {
+        "listo": true,
+        "tabla": "inscripciones",
+        "activo": true,
+        "nombre": "inscripciones_pkey",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX inscripciones_pkey ON public.inscripciones USING btree (id)"
+      },
+      {
+        "listo": true,
+        "tabla": "inscripciones",
+        "activo": true,
+        "nombre": "uq_inscripcion_encuentro_usuario",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX uq_inscripcion_encuentro_usuario ON public.inscripciones USING btree (encuentro_id, usuario_id)"
+      },
+      {
+        "listo": true,
+        "tabla": "inscripciones",
+        "activo": true,
+        "nombre": "uq_inscripcion_id_encuentro",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX uq_inscripcion_id_encuentro ON public.inscripciones USING btree (id, encuentro_id)"
+      }
+    ],
+    "triggers": [
+      {
+        "tabla": "inscripciones",
+        "nombre": "trg_inscripciones_actualizado",
+        "funcion": "public.actualizar_fecha_modificacion()",
+        "definicion": "CREATE TRIGGER trg_inscripciones_actualizado BEFORE UPDATE ON public.inscripciones FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "inscripciones",
+        "nombre": "trg_inscripciones_aislamiento_escritura",
+        "funcion": "public.rechazar_escritura_repeatable_read()",
+        "definicion": "CREATE TRIGGER trg_inscripciones_aislamiento_escritura BEFORE INSERT OR DELETE OR UPDATE ON public.inscripciones FOR EACH STATEMENT EXECUTE FUNCTION public.rechazar_escritura_repeatable_read()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "inscripciones",
+        "nombre": "trg_inscripciones_auditoria",
+        "funcion": "public.registrar_auditoria()",
+        "definicion": "CREATE TRIGGER trg_inscripciones_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.inscripciones FOR EACH ROW EXECUTE FUNCTION public.registrar_auditoria()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "inscripciones",
+        "nombre": "trg_inscripciones_validar_cupo",
+        "funcion": "public.validar_cupo_inscripcion()",
+        "definicion": "CREATE TRIGGER trg_inscripciones_validar_cupo BEFORE INSERT OR UPDATE ON public.inscripciones FOR EACH ROW EXECUTE FUNCTION public.validar_cupo_inscripcion()",
+        "habilitacion": "O"
+      }
+    ]
+  },
+  {
+    "tabla": "lugares",
+    "proposito": "Ubicaciones de práctica con referencia territorial",
+    "reglas": "Cada lugar referencia su comuna según el catálogo",
+    "propietario": "salepichanga_owner",
+    "acl": [
+      "salepichanga_owner=arwdDxtm/salepichanga_owner"
+    ],
+    "rls": false,
+    "columnas": [
+      {
+        "columna": "id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": "gen_random_uuid()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "comuna_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "nombre",
+        "tipo": "character varying(150)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "direccion",
+        "tipo": "character varying(255)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "descripcion",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "latitud",
+        "tipo": "numeric(9,6)",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "longitud",
+        "tipo": "numeric(9,6)",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "activo",
+        "tipo": "boolean",
+        "nullable": false,
+        "valor_o_expresion": "true",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "creado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "actualizado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      }
+    ],
+    "restricciones": [
+      {
+        "tipo": "c",
+        "tabla": "lugares",
+        "nombre": "chk_lugar_latitud",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((latitud >= ('-90'::integer)::numeric) AND (latitud <= (90)::numeric)))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "lugares",
+        "nombre": "chk_lugar_longitud",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((longitud >= ('-180'::integer)::numeric) AND (longitud <= (180)::numeric)))"
+      },
+      {
+        "tipo": "f",
+        "tabla": "lugares",
+        "nombre": "fk_lugar_comuna",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (comuna_id) REFERENCES public.comunas(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "n",
+        "tabla": "lugares",
+        "nombre": "lugares_activo_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL activo"
+      },
+      {
+        "tipo": "n",
+        "tabla": "lugares",
+        "nombre": "lugares_actualizado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL actualizado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "lugares",
+        "nombre": "lugares_comuna_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL comuna_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "lugares",
+        "nombre": "lugares_creado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL creado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "lugares",
+        "nombre": "lugares_direccion_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL direccion"
+      },
+      {
+        "tipo": "n",
+        "tabla": "lugares",
+        "nombre": "lugares_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "lugares",
+        "nombre": "lugares_nombre_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL nombre"
+      },
+      {
+        "tipo": "p",
+        "tabla": "lugares",
+        "nombre": "lugares_pkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "PRIMARY KEY (id)"
+      },
+      {
+        "tipo": "u",
+        "tabla": "lugares",
+        "nombre": "uq_lugar_direccion",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "UNIQUE (comuna_id, nombre, direccion)"
+      }
+    ],
+    "indices": [
+      {
+        "listo": true,
+        "tabla": "lugares",
+        "activo": true,
+        "nombre": "lugares_pkey",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX lugares_pkey ON public.lugares USING btree (id)"
+      },
+      {
+        "listo": true,
+        "tabla": "lugares",
+        "activo": true,
+        "nombre": "uq_lugar_direccion",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX uq_lugar_direccion ON public.lugares USING btree (comuna_id, nombre, direccion)"
+      }
+    ],
+    "triggers": [
+      {
+        "tabla": "lugares",
+        "nombre": "trg_lugares_actualizado",
+        "funcion": "public.actualizar_fecha_modificacion()",
+        "definicion": "CREATE TRIGGER trg_lugares_actualizado BEFORE UPDATE ON public.lugares FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+        "habilitacion": "O"
+      }
+    ]
+  },
+  {
+    "tabla": "reconfirmaciones",
+    "proposito": "Respuesta de una inscripción a una revisión de horario",
+    "reglas": "La inscripción y la revisión deben corresponder al mismo encuentro",
+    "propietario": "salepichanga_owner",
+    "acl": [
+      "salepichanga_owner=arwdDxtm/salepichanga_owner"
+    ],
+    "rls": false,
+    "columnas": [
+      {
+        "columna": "reprogramacion_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "inscripcion_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "respuesta",
+        "tipo": "text",
+        "nullable": false,
+        "valor_o_expresion": "'PENDIENTE'::text",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "respondida_en",
+        "tipo": "timestamp with time zone",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "encuentro_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      }
+    ],
+    "restricciones": [
+      {
+        "tipo": "c",
+        "tabla": "reconfirmaciones",
+        "nombre": "reconfirmaciones_check",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((respuesta = 'PENDIENTE'::text) = (respondida_en IS NULL)))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "reconfirmaciones",
+        "nombre": "reconfirmaciones_respuesta_check",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK ((respuesta = ANY (ARRAY['PENDIENTE'::text, 'ACEPTADA'::text, 'RECHAZADA'::text, 'VENCIDA'::text, 'SUSTITUIDA'::text, 'CANCELADA'::text])))"
+      },
+      {
+        "tipo": "f",
+        "tabla": "reconfirmaciones",
+        "nombre": "fk_reconfirmacion_inscripcion_encuentro",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (inscripcion_id, encuentro_id) REFERENCES public.inscripciones(id, encuentro_id)"
+      },
+      {
+        "tipo": "f",
+        "tabla": "reconfirmaciones",
+        "nombre": "fk_reconfirmacion_revision_encuentro",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (reprogramacion_id, encuentro_id) REFERENCES public.reprogramaciones(id, encuentro_id)"
+      },
+      {
+        "tipo": "f",
+        "tabla": "reconfirmaciones",
+        "nombre": "reconfirmaciones_inscripcion_id_fkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (inscripcion_id) REFERENCES public.inscripciones(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "f",
+        "tabla": "reconfirmaciones",
+        "nombre": "reconfirmaciones_reprogramacion_id_fkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (reprogramacion_id) REFERENCES public.reprogramaciones(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reconfirmaciones",
+        "nombre": "reconfirmaciones_encuentro_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL encuentro_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reconfirmaciones",
+        "nombre": "reconfirmaciones_inscripcion_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL inscripcion_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reconfirmaciones",
+        "nombre": "reconfirmaciones_reprogramacion_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL reprogramacion_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reconfirmaciones",
+        "nombre": "reconfirmaciones_respuesta_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL respuesta"
+      },
+      {
+        "tipo": "p",
+        "tabla": "reconfirmaciones",
+        "nombre": "reconfirmaciones_pkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "PRIMARY KEY (reprogramacion_id, inscripcion_id)"
+      }
+    ],
+    "indices": [
+      {
+        "listo": true,
+        "tabla": "reconfirmaciones",
+        "activo": true,
+        "nombre": "reconfirmaciones_inscripcion_idx",
+        "valido": true,
+        "definicion": "CREATE INDEX reconfirmaciones_inscripcion_idx ON public.reconfirmaciones USING btree (inscripcion_id)"
+      },
+      {
+        "listo": true,
+        "tabla": "reconfirmaciones",
+        "activo": true,
+        "nombre": "reconfirmaciones_pkey",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX reconfirmaciones_pkey ON public.reconfirmaciones USING btree (reprogramacion_id, inscripcion_id)"
+      }
+    ],
+    "triggers": [
+      {
+        "tabla": "reconfirmaciones",
+        "nombre": "trg_reconfirmaciones_aislamiento_escritura",
+        "funcion": "public.rechazar_escritura_repeatable_read()",
+        "definicion": "CREATE TRIGGER trg_reconfirmaciones_aislamiento_escritura BEFORE INSERT OR DELETE OR UPDATE ON public.reconfirmaciones FOR EACH STATEMENT EXECUTE FUNCTION public.rechazar_escritura_repeatable_read()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "reconfirmaciones",
+        "nombre": "trg_reconfirmaciones_asignar_encuentro",
+        "funcion": "public.asignar_encuentro_reconfirmacion()",
+        "definicion": "CREATE TRIGGER trg_reconfirmaciones_asignar_encuentro BEFORE INSERT ON public.reconfirmaciones FOR EACH ROW EXECUTE FUNCTION public.asignar_encuentro_reconfirmacion()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "reconfirmaciones",
+        "nombre": "trg_reconfirmaciones_auditoria",
+        "funcion": "public.auditar_revision_horario()",
+        "definicion": "CREATE TRIGGER trg_reconfirmaciones_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.reconfirmaciones FOR EACH ROW EXECUTE FUNCTION public.auditar_revision_horario()",
+        "habilitacion": "O"
+      }
+    ]
+  },
+  {
+    "tabla": "reportes",
+    "proposito": "Reportes de incidentes y su resolución",
+    "reglas": "Resolución y alcance según reglas de estado",
+    "propietario": "salepichanga_owner",
+    "acl": [
+      "salepichanga_owner=arwdDxtm/salepichanga_owner"
+    ],
+    "rls": false,
+    "columnas": [
+      {
+        "columna": "id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": "gen_random_uuid()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "encuentro_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "denunciante_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "denunciado_id",
+        "tipo": "uuid",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "categoria",
+        "tipo": "character varying(50)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "descripcion",
+        "tipo": "text",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "estado",
+        "tipo": "character varying(20)",
+        "nullable": false,
+        "valor_o_expresion": "'RECIBIDO'::character varying",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "moderador_id",
+        "tipo": "uuid",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "resolucion",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "resuelto_en",
+        "tipo": "timestamp with time zone",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "creado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "actualizado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      }
+    ],
+    "restricciones": [
+      {
+        "tipo": "c",
+        "tabla": "reportes",
+        "nombre": "chk_reporte_categoria",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((categoria)::text = ANY ((ARRAY['CONDUCTA_INADECUADA'::character varying, 'AGRESION_VERBAL'::character varying, 'AGRESION_FISICA'::character varying, 'INFORMACION_FALSA'::character varying, 'DISCRIMINACION'::character varying, 'OTRO'::character varying])::text[])))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "reportes",
+        "nombre": "chk_reporte_estado",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((estado)::text = ANY ((ARRAY['RECIBIDO'::character varying, 'EN_REVISION'::character varying, 'RESUELTO'::character varying])::text[])))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "reportes",
+        "nombre": "chk_reporte_resolucion",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK ((((estado)::text <> 'RESUELTO'::text) OR ((moderador_id IS NOT NULL) AND (resolucion IS NOT NULL) AND (resuelto_en IS NOT NULL))))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "reportes",
+        "nombre": "chk_reporte_usuarios",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((denunciado_id IS NULL) OR (denunciante_id <> denunciado_id)))"
+      },
+      {
+        "tipo": "f",
+        "tabla": "reportes",
+        "nombre": "fk_reporte_denunciado",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (denunciado_id) REFERENCES public.usuarios(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "f",
+        "tabla": "reportes",
+        "nombre": "fk_reporte_denunciante",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (denunciante_id) REFERENCES public.usuarios(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "f",
+        "tabla": "reportes",
+        "nombre": "fk_reporte_encuentro",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (encuentro_id) REFERENCES public.encuentros(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "f",
+        "tabla": "reportes",
+        "nombre": "fk_reporte_moderador",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (moderador_id) REFERENCES public.usuarios(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reportes",
+        "nombre": "reportes_actualizado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL actualizado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reportes",
+        "nombre": "reportes_categoria_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL categoria"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reportes",
+        "nombre": "reportes_creado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL creado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reportes",
+        "nombre": "reportes_denunciante_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL denunciante_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reportes",
+        "nombre": "reportes_descripcion_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL descripcion"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reportes",
+        "nombre": "reportes_encuentro_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL encuentro_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reportes",
+        "nombre": "reportes_estado_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL estado"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reportes",
+        "nombre": "reportes_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL id"
+      },
+      {
+        "tipo": "p",
+        "tabla": "reportes",
+        "nombre": "reportes_pkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "PRIMARY KEY (id)"
+      }
+    ],
+    "indices": [
+      {
+        "listo": true,
+        "tabla": "reportes",
+        "activo": true,
+        "nombre": "idx_reportes_denunciado",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_reportes_denunciado ON public.reportes USING btree (denunciado_id)"
+      },
+      {
+        "listo": true,
+        "tabla": "reportes",
+        "activo": true,
+        "nombre": "idx_reportes_denunciante",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_reportes_denunciante ON public.reportes USING btree (denunciante_id)"
+      },
+      {
+        "listo": true,
+        "tabla": "reportes",
+        "activo": true,
+        "nombre": "idx_reportes_encuentro",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_reportes_encuentro ON public.reportes USING btree (encuentro_id)"
+      },
+      {
+        "listo": true,
+        "tabla": "reportes",
+        "activo": true,
+        "nombre": "idx_reportes_estado_fecha",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_reportes_estado_fecha ON public.reportes USING btree (estado, creado_en DESC)"
+      },
+      {
+        "listo": true,
+        "tabla": "reportes",
+        "activo": true,
+        "nombre": "idx_reportes_moderador",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_reportes_moderador ON public.reportes USING btree (moderador_id)"
+      },
+      {
+        "listo": true,
+        "tabla": "reportes",
+        "activo": true,
+        "nombre": "reportes_pkey",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX reportes_pkey ON public.reportes USING btree (id)"
+      }
+    ],
+    "triggers": [
+      {
+        "tabla": "reportes",
+        "nombre": "trg_reportes_actualizado",
+        "funcion": "public.actualizar_fecha_modificacion()",
+        "definicion": "CREATE TRIGGER trg_reportes_actualizado BEFORE UPDATE ON public.reportes FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "reportes",
+        "nombre": "trg_reportes_auditoria",
+        "funcion": "public.registrar_auditoria()",
+        "definicion": "CREATE TRIGGER trg_reportes_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.reportes FOR EACH ROW EXECUTE FUNCTION public.registrar_auditoria()",
+        "habilitacion": "O"
+      }
+    ]
+  },
+  {
+    "tabla": "reprogramaciones",
+    "proposito": "Historial de revisiones de horario",
+    "reglas": "Revisión histórica y límite de reservas; conserva fecha anterior y nueva",
+    "propietario": "salepichanga_owner",
+    "acl": [
+      "salepichanga_owner=arwdDxtm/salepichanga_owner"
+    ],
+    "rls": false,
+    "columnas": [
+      {
+        "columna": "id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "orden",
+        "tipo": "bigint",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "a",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "encuentro_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "responsable_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "motivo",
+        "tipo": "text",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "creada_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "inicio_anterior",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "termino_anterior",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "cierre_anterior",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "inicio_nuevo",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "termino_nuevo",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "cierre_nuevo",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "reserva_hasta",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": [
+          "salepichanga_consulta_cupos=r/salepichanga_owner"
+        ]
+      },
+      {
+        "columna": "reserva_segundos",
+        "tipo": "integer",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "aplicando",
+        "tipo": "boolean",
+        "nullable": false,
+        "valor_o_expresion": "true",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      }
+    ],
+    "restricciones": [
+      {
+        "tipo": "c",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_check",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((creada_en < reserva_hasta) AND (reserva_hasta <= LEAST(inicio_nuevo, cierre_nuevo)) AND (reserva_hasta <= (creada_en + '24:00:00'::interval)) AND (cierre_nuevo <= inicio_nuevo) AND (termino_nuevo > inicio_nuevo)))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_motivo_check",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK ((btrim(motivo) <> ''::text))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_reserva_segundos_check",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((reserva_segundos >= 1) AND (reserva_segundos <= 86400)))"
+      },
+      {
+        "tipo": "f",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_encuentro_id_fkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (encuentro_id) REFERENCES public.encuentros(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "f",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_responsable_id_fkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (responsable_id) REFERENCES public.usuarios(id) ON DELETE RESTRICT"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_aplicando_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL aplicando"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_cierre_anterior_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL cierre_anterior"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_cierre_nuevo_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL cierre_nuevo"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_creada_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL creada_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_encuentro_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL encuentro_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_inicio_anterior_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL inicio_anterior"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_inicio_nuevo_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL inicio_nuevo"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_motivo_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL motivo"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_orden_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL orden"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_reserva_hasta_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL reserva_hasta"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_reserva_segundos_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL reserva_segundos"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_responsable_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL responsable_id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_termino_anterior_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL termino_anterior"
+      },
+      {
+        "tipo": "n",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_termino_nuevo_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL termino_nuevo"
+      },
+      {
+        "tipo": "p",
+        "tabla": "reprogramaciones",
+        "nombre": "reprogramaciones_pkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "PRIMARY KEY (id)"
+      },
+      {
+        "tipo": "u",
+        "tabla": "reprogramaciones",
+        "nombre": "uq_reprogramacion_id_encuentro",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "UNIQUE (id, encuentro_id)"
+      }
+    ],
+    "indices": [
+      {
+        "listo": true,
+        "tabla": "reprogramaciones",
+        "activo": true,
+        "nombre": "reprogramaciones_encuentro_orden_idx",
+        "valido": true,
+        "definicion": "CREATE INDEX reprogramaciones_encuentro_orden_idx ON public.reprogramaciones USING btree (encuentro_id, orden DESC)"
+      },
+      {
+        "listo": true,
+        "tabla": "reprogramaciones",
+        "activo": true,
+        "nombre": "reprogramaciones_pkey",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX reprogramaciones_pkey ON public.reprogramaciones USING btree (id)"
+      },
+      {
+        "listo": true,
+        "tabla": "reprogramaciones",
+        "activo": true,
+        "nombre": "uq_reprogramacion_id_encuentro",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX uq_reprogramacion_id_encuentro ON public.reprogramaciones USING btree (id, encuentro_id)"
+      }
+    ],
+    "triggers": [
+      {
+        "tabla": "reprogramaciones",
+        "nombre": "trg_reprogramaciones_aislamiento_escritura",
+        "funcion": "public.rechazar_escritura_repeatable_read()",
+        "definicion": "CREATE TRIGGER trg_reprogramaciones_aislamiento_escritura BEFORE INSERT OR DELETE OR UPDATE ON public.reprogramaciones FOR EACH STATEMENT EXECUTE FUNCTION public.rechazar_escritura_repeatable_read()",
+        "habilitacion": "O"
+      },
+      {
+        "tabla": "reprogramaciones",
+        "nombre": "trg_reprogramaciones_auditoria",
+        "funcion": "public.auditar_revision_horario()",
+        "definicion": "CREATE TRIGGER trg_reprogramaciones_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.reprogramaciones FOR EACH ROW EXECUTE FUNCTION public.auditar_revision_horario()",
+        "habilitacion": "O"
+      }
+    ]
+  },
+  {
+    "tabla": "sesiones",
+    "proposito": "Verificadores de sesión y su ciclo de vida",
+    "reglas": "Verificador único; expiración posterior a creación; autenticación depende del emisor",
+    "propietario": "salepichanga_owner",
+    "acl": [
+      "salepichanga_owner=arwdDxtm/salepichanga_owner"
+    ],
+    "rls": false,
+    "columnas": [
+      {
+        "columna": "id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": "gen_random_uuid()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "usuario_id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "token_hash",
+        "tipo": "text",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "direccion_ip",
+        "tipo": "inet",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "user_agent",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "creado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "ultima_actividad_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "expira_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "revocada_en",
+        "tipo": "timestamp with time zone",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      }
+    ],
+    "restricciones": [
+      {
+        "tipo": "c",
+        "tabla": "sesiones",
+        "nombre": "chk_sesion_expiracion",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK ((expira_en > creado_en))"
+      },
+      {
+        "tipo": "f",
+        "tabla": "sesiones",
+        "nombre": "fk_sesion_usuario",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "FOREIGN KEY (usuario_id) REFERENCES public.usuarios(id) ON DELETE CASCADE"
+      },
+      {
+        "tipo": "n",
+        "tabla": "sesiones",
+        "nombre": "sesiones_creado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL creado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "sesiones",
+        "nombre": "sesiones_expira_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL expira_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "sesiones",
+        "nombre": "sesiones_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "sesiones",
+        "nombre": "sesiones_token_hash_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL token_hash"
+      },
+      {
+        "tipo": "n",
+        "tabla": "sesiones",
+        "nombre": "sesiones_ultima_actividad_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL ultima_actividad_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "sesiones",
+        "nombre": "sesiones_usuario_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL usuario_id"
+      },
+      {
+        "tipo": "p",
+        "tabla": "sesiones",
+        "nombre": "sesiones_pkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "PRIMARY KEY (id)"
+      },
+      {
+        "tipo": "u",
+        "tabla": "sesiones",
+        "nombre": "sesiones_token_hash_key",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "UNIQUE (token_hash)"
+      }
+    ],
+    "indices": [
+      {
+        "listo": true,
+        "tabla": "sesiones",
+        "activo": true,
+        "nombre": "idx_sesiones_expiracion",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_sesiones_expiracion ON public.sesiones USING btree (expira_en) WHERE (revocada_en IS NULL)"
+      },
+      {
+        "listo": true,
+        "tabla": "sesiones",
+        "activo": true,
+        "nombre": "idx_sesiones_usuario",
+        "valido": true,
+        "definicion": "CREATE INDEX idx_sesiones_usuario ON public.sesiones USING btree (usuario_id)"
+      },
+      {
+        "listo": true,
+        "tabla": "sesiones",
+        "activo": true,
+        "nombre": "sesiones_pkey",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX sesiones_pkey ON public.sesiones USING btree (id)"
+      },
+      {
+        "listo": true,
+        "tabla": "sesiones",
+        "activo": true,
+        "nombre": "sesiones_token_hash_key",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX sesiones_token_hash_key ON public.sesiones USING btree (token_hash)"
+      }
+    ],
+    "triggers": []
+  },
+  {
+    "tabla": "usuarios",
+    "proposito": "Cuenta, perfil y estado del usuario",
+    "reglas": "Identidad de cuenta única según índices y restricciones",
+    "propietario": "salepichanga_owner",
+    "acl": [
+      "salepichanga_owner=arwdDxtm/salepichanga_owner"
+    ],
+    "rls": false,
+    "columnas": [
+      {
+        "columna": "id",
+        "tipo": "uuid",
+        "nullable": false,
+        "valor_o_expresion": "gen_random_uuid()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "nombres",
+        "tipo": "character varying(100)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "apellidos",
+        "tipo": "character varying(100)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "nombre_publico",
+        "tipo": "character varying(100)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "email",
+        "tipo": "character varying(255)",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "password_hash",
+        "tipo": "text",
+        "nullable": false,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "telefono",
+        "tipo": "character varying(20)",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "foto_perfil",
+        "tipo": "text",
+        "nullable": true,
+        "valor_o_expresion": null,
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "rol",
+        "tipo": "character varying(20)",
+        "nullable": false,
+        "valor_o_expresion": "'USUARIO'::character varying",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "activo",
+        "tipo": "boolean",
+        "nullable": false,
+        "valor_o_expresion": "true",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "email_verificado",
+        "tipo": "boolean",
+        "nullable": false,
+        "valor_o_expresion": "false",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": true,
+        "acl_columna": null
+      },
+      {
+        "columna": "creado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      },
+      {
+        "columna": "actualizado_en",
+        "tipo": "timestamp with time zone",
+        "nullable": false,
+        "valor_o_expresion": "now()",
+        "identidad": "",
+        "generada": "",
+        "sensible_o_texto_libre": false,
+        "acl_columna": null
+      }
+    ],
+    "restricciones": [
+      {
+        "tipo": "c",
+        "tabla": "usuarios",
+        "nombre": "chk_usuario_email",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((email)::text = lower(TRIM(BOTH FROM email))))"
+      },
+      {
+        "tipo": "c",
+        "tabla": "usuarios",
+        "nombre": "chk_usuario_rol",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "CHECK (((rol)::text = ANY ((ARRAY['USUARIO'::character varying, 'MODERADOR'::character varying, 'ADMIN'::character varying])::text[])))"
+      },
+      {
+        "tipo": "n",
+        "tabla": "usuarios",
+        "nombre": "usuarios_activo_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL activo"
+      },
+      {
+        "tipo": "n",
+        "tabla": "usuarios",
+        "nombre": "usuarios_actualizado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL actualizado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "usuarios",
+        "nombre": "usuarios_apellidos_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL apellidos"
+      },
+      {
+        "tipo": "n",
+        "tabla": "usuarios",
+        "nombre": "usuarios_creado_en_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL creado_en"
+      },
+      {
+        "tipo": "n",
+        "tabla": "usuarios",
+        "nombre": "usuarios_email_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL email"
+      },
+      {
+        "tipo": "n",
+        "tabla": "usuarios",
+        "nombre": "usuarios_email_verificado_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL email_verificado"
+      },
+      {
+        "tipo": "n",
+        "tabla": "usuarios",
+        "nombre": "usuarios_id_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL id"
+      },
+      {
+        "tipo": "n",
+        "tabla": "usuarios",
+        "nombre": "usuarios_nombre_publico_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL nombre_publico"
+      },
+      {
+        "tipo": "n",
+        "tabla": "usuarios",
+        "nombre": "usuarios_nombres_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL nombres"
+      },
+      {
+        "tipo": "n",
+        "tabla": "usuarios",
+        "nombre": "usuarios_password_hash_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL password_hash"
+      },
+      {
+        "tipo": "n",
+        "tabla": "usuarios",
+        "nombre": "usuarios_rol_not_null",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "NOT NULL rol"
+      },
+      {
+        "tipo": "p",
+        "tabla": "usuarios",
+        "nombre": "usuarios_pkey",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "PRIMARY KEY (id)"
+      },
+      {
+        "tipo": "u",
+        "tabla": "usuarios",
+        "nombre": "usuarios_email_key",
+        "aplicada": true,
+        "validada": true,
+        "definicion": "UNIQUE (email)"
+      }
+    ],
+    "indices": [
+      {
+        "listo": true,
+        "tabla": "usuarios",
+        "activo": true,
+        "nombre": "usuarios_email_key",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX usuarios_email_key ON public.usuarios USING btree (email)"
+      },
+      {
+        "listo": true,
+        "tabla": "usuarios",
+        "activo": true,
+        "nombre": "usuarios_pkey",
+        "valido": true,
+        "definicion": "CREATE UNIQUE INDEX usuarios_pkey ON public.usuarios USING btree (id)"
+      }
+    ],
+    "triggers": [
+      {
+        "tabla": "usuarios",
+        "nombre": "trg_usuarios_actualizado",
+        "funcion": "public.actualizar_fecha_modificacion()",
+        "definicion": "CREATE TRIGGER trg_usuarios_actualizado BEFORE UPDATE ON public.usuarios FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+        "habilitacion": "O"
+      }
+    ]
+  }
+]

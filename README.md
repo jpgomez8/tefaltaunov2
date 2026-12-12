@@ -137,3 +137,7 @@ historial de Git.
   PostgreSQL 18 el volumen se monta en `/var/lib/postgresql`.
 - [Orden de arranque de Compose](https://docs.docker.com/compose/how-tos/startup-order/):
   la preparacion depende del healthcheck de PostgreSQL.
+
+## Entrega de Yerko Andrés
+
+Consulta la [entrega SalePichanga Y01–Y04](entregas/yerko-salepichanga/README.md) para reproducir PostgreSQL C015, arrancar el backend y revisar las tareas de integración con Jean Paul.

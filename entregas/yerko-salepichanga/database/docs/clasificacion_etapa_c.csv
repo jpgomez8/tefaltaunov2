@@ -1,0 +1,19 @@
+id,evidencia,impacto,probabilidad,prioridad,riesgo,dependencia,estrategia,etapa,estado
+F-01,Cinco escenarios en C012 con espera observada; duplicado rechazado con 23505; bajas y cambios incompatibles rechazados,Medio,Sin contradicciones en la matriz ensayada,Media,Integridad de asistencia,,Mantener regresión de las operaciones verificadas,G,Mitigado con evidencia de concurrencia
+F-02,R06 y R07 verificaron rechazo en PUBLICADO y aceptación en FINALIZADO; C003 confirmada en origen,Medio,Condicionada,Media,Regla de asistencia,Concurrencia certificada por separado en F-01,Exigir FINALIZADO,B/C,Corrección desplegada y verificada
+F-03,C002 protege metadatos sin transición; R04 verificó la edición pendiente y la cronología; C002 confirmada en origen,Alto,Confirmada históricamente,Alta,Integridad de inscripción,Identidad y privilegios se evalúan por separado,Separar invariantes de guardas de transición,C,Corrección desplegada y verificada
+F-04,40P01 reproducido con C010; C012 devuelve 55P03 en la inversión y conserva la cancelación,Alto,Corregida para el caso reproducido,Alta,Disponibilidad transaccional,,Mantener orden encuentro antes de inscripción y reintentar la transacción según contrato,G,Corrección desplegada y verificada
+F-05,C001 integrada en C002; C004 retira resuelta_en redundante; BOP-03 confirma la misma marca; ambas desplegadas,Bajo,Corregida,Baja,Mantenibilidad,,Preservar marcas en regresión,C,Corrección desplegada y verificada
+F-06,C002 añade NOT FOUND explícito al confirmar y dar de baja; definición desplegada en origen,Bajo,Condicionada,Baja,Contrato de excepción,La FK normalmente impide una referencia sin padre,Conservar excepción explícita y verificar regresión,C,Corrección desplegada
+F-07,Ambas consultas devolvieron NULL para UUID inexistente en origen; consumidores internos identificados,Bajo,Contrato deliberado,Baja,Contrato de lectura,INT-CUPOS,Conservar y documentar el resultado para futuras integraciones,C,Contrato verificado en origen
+F-08,R06 y A04 verifican diferencia entre saldo físico y efectivo; consulta desplegada en origen,Medio,Corregida,Media,Disponibilidad funcional,INT-CUPOS,Exponer disponibilidad efectiva por separado,C,Corrección desplegada y verificada
+F-09,Identidad procedente de argumentos UUID,Alto,Condicionada,Alta,Autorización,Identidad autenticada de integración,Definir fuente de identidad confiable,D,Abierto
+F-10,11 funciones propiedad de postgres,Medio,Presente,Media,Separación de privilegios,Rol propietario,Diseñar cambio de propietario,D,Abierto
+F-11,0 funciones fijan search_path,Medio,Presente,Media,Resolución de objetos,Inventario de referencias y privilegios,Fijar ruta segura donde corresponda,D,Abierto
+F-12,7 funciones con EXECUTE para PUBLIC,Medio,Presente,Media,Exposición,Inventario de callers,Revisar y ajustar ACL,D,Abierto
+F-13,7 funciones ejecutables por el rol aplicativo,Medio,Condicionada,Media,Acceso operativo,Matriz de operaciones,Conceder solo el acceso requerido,D,Abierto
+F-14,10 tablas propiedad de postgres,Medio,Presente,Media,Separación de privilegios,Rol propietario,Diseñar cambio de propietario,D,Abierto
+F-15,0 tablas con los privilegios evaluados concedidos al rol aplicativo,Medio,Condicionada,Media,Acceso operativo,Modelo de acceso,Definir acceso mínimo,D,Abierto
+F-16,0 tablas con RLS y 0 políticas,Por determinar,Condicionada,Por determinar,Aislamiento,Modelo de identidad y acceso,Evaluar necesidad de RLS,D,Abierto
+F-17,C002 y C004 verificadas con matriz completa y reprogramación por revisiones; ambas desplegadas,Alto,Confirmada históricamente,Alta,Integridad de encuentros,,Proteger transiciones y conservar historial,C,Corrección desplegada y verificada
+B-N01,20 entradas históricas sin actor; vinculado con F-09,Medio,Presente,Media,Trazabilidad,Identidad autenticada y operaciones automáticas,Propuesta de atribución verificable futura sin completar actores históricos,B/D,Abierto

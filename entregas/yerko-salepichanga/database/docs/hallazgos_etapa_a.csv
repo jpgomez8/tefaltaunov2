@@ -1,0 +1,18 @@
+id,prioridad_preliminar,descripcion,evidencia_historica,estado_etapa_a
+F-01,Media,Consistencia concurrente de asistencias,Hallazgo reportado,Abierto pendiente de verificación
+F-02,Media,Asistencias permitidas en encuentros PUBLICADO,Hallazgo reportado,Abierto pendiente de verificación
+F-03,Alta,Evasión de validaciones manteniendo el estado de una inscripción,Modificación aceptada según evidencia funcional histórica,Abierto pendiente de verificación
+F-04,Alta,Posible inversión del orden de bloqueos,Hallazgo reportado,Abierto pendiente de verificación
+F-05,Baja,Asignación redundante de fechas,Hallazgo reportado,Abierto pendiente de verificación
+F-06,Baja,Ausencia de determinadas comprobaciones NOT FOUND,Hallazgo reportado,Abierto pendiente de verificación
+F-07,Baja,Retorno NULL al consultar cupos de encuentros inexistentes,Hallazgo reportado,Abierto pendiente de verificación
+F-08,Media,Diferencia entre cupos físicos y disponibilidad efectiva,Hallazgo reportado,Abierto pendiente de verificación
+F-09,Alta,Identidad basada en UUID sin vínculo comprobado con identidad autenticada,Hallazgo reportado,Abierto pendiente de verificación
+F-10,Media,Funciones con propietario superusuario,Hallazgo reportado,Abierto: 11 de 11 funciones pertenecen a postgres
+F-11,Media,Ausencia de search_path explícito,Hallazgo reportado,Abierto: 0 de 11 funciones fijan search_path
+F-12,Media,Funciones con PUBLIC EXECUTE,Hallazgo reportado,Abierto: 7 de 11 funciones conceden EXECUTE a PUBLIC
+F-13,Media,Ausencia de permisos EXECUTE operativos,Hallazgo reportado,Abierto: el rol aplicativo tiene EXECUTE efectivo en 7 de 11 funciones; falta validar la matriz operativa
+F-14,Media,Tablas con propietario superusuario,Hallazgo reportado,Abierto: 10 de 10 tablas pertenecen a postgres
+F-15,Media,Ausencia de privilegios DML operativos,Hallazgo reportado,Abierto: el rol aplicativo carece de los privilegios de tabla evaluados sobre las 10 tablas
+F-16,Por determinar,Ausencia de políticas RLS,Hallazgo reportado,Abierto: 0 políticas y 0 tablas con RLS habilitada; justificación pendiente
+F-17,Alta,Ausencia de protección de transiciones de estado de encuentros,Modificación aceptada según evidencia funcional histórica,Abierto pendiente de verificación

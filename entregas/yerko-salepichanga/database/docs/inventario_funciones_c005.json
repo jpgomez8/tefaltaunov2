@@ -1,0 +1,173 @@
+[
+  {
+    "firma": "public.cancelar_encuentro(uuid,uuid,text)",
+    "fix_path": true,
+    "public_execute": false,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "operación de negocio"
+  },
+  {
+    "firma": "public.cerrar_convocatoria(uuid,uuid)",
+    "fix_path": true,
+    "public_execute": false,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "operación de negocio"
+  },
+  {
+    "firma": "public.confirmacion_vigente(uuid,timestamp with time zone,boolean)",
+    "fix_path": false,
+    "public_execute": false,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "interno"
+  },
+  {
+    "firma": "public.confirmar_inscripcion(uuid,uuid)",
+    "fix_path": true,
+    "public_execute": false,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "operación de negocio"
+  },
+  {
+    "firma": "public.dar_baja_inscripcion(uuid,uuid)",
+    "fix_path": true,
+    "public_execute": false,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "operación de negocio"
+  },
+  {
+    "firma": "public.finalizar_encuentro(uuid,uuid)",
+    "fix_path": true,
+    "public_execute": false,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "operación de negocio"
+  },
+  {
+    "firma": "public.obtener_cupos_efectivos(uuid)",
+    "fix_path": true,
+    "public_execute": false,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "consulta"
+  },
+  {
+    "firma": "public.publicar_encuentro(uuid,uuid)",
+    "fix_path": true,
+    "public_execute": false,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "operación de negocio"
+  },
+  {
+    "firma": "public.reconfirmaciones_pendientes(uuid,timestamp with time zone)",
+    "fix_path": false,
+    "public_execute": false,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "interno"
+  },
+  {
+    "firma": "public.reprogramar_encuentro(uuid,uuid,uuid,text,timestamp with time zone,timestamp with time zone,timestamp with time zone,integer)",
+    "fix_path": false,
+    "public_execute": false,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "operación de negocio"
+  },
+  {
+    "firma": "public.responder_reconfirmacion(uuid,uuid,uuid,boolean)",
+    "fix_path": false,
+    "public_execute": false,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "operación de negocio"
+  },
+  {
+    "firma": "public.actualizar_fecha_modificacion()",
+    "fix_path": true,
+    "public_execute": true,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "trigger"
+  },
+  {
+    "firma": "public.cancelar_inscripciones_encuentro()",
+    "fix_path": true,
+    "public_execute": true,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "trigger"
+  },
+  {
+    "firma": "public.obtener_cupos_disponibles(uuid)",
+    "fix_path": true,
+    "public_execute": true,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "consulta"
+  },
+  {
+    "firma": "public.registrar_auditoria()",
+    "fix_path": true,
+    "public_execute": true,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "trigger"
+  },
+  {
+    "firma": "public.validar_asistencia()",
+    "fix_path": true,
+    "public_execute": true,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "trigger"
+  },
+  {
+    "firma": "public.validar_capacidad_encuentro()",
+    "fix_path": true,
+    "public_execute": true,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "trigger"
+  },
+  {
+    "firma": "public.validar_ciclo_encuentro()",
+    "fix_path": true,
+    "public_execute": true,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "trigger"
+  },
+  {
+    "firma": "public.validar_cupo_inscripcion()",
+    "fix_path": true,
+    "public_execute": true,
+    "dinamico": false,
+    "propietario_origen": "postgres",
+    "modo": "SECURITY INVOKER",
+    "uso": "trigger"
+  }
+]

@@ -1,0 +1,10 @@
+base,control,sqlstate,resultado
+salepichanga_db,LOGIN_Y_CUPOS,00000,APROBADA
+salepichanga_db,DENEGACION_usuarios,42501,APROBADA
+salepichanga_db,DENEGACION_auditoria,42501,APROBADA
+salepichanga_db,ROLES_Y_ESCRITURA,00000,APROBADA
+salepichanga_limpia,LOGIN_Y_CUPOS,00000,APROBADA
+salepichanga_limpia,DENEGACION_usuarios,42501,APROBADA
+salepichanga_limpia,DENEGACION_auditoria,42501,APROBADA
+salepichanga_limpia,ROLES_Y_ESCRITURA,00000,APROBADA
+origen,HBA_TCP_SOLO_LOOPBACK,00000,APROBADA

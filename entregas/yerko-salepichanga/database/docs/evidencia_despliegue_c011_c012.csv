@@ -1,0 +1,6 @@
+id,control,resultado,evidencia
+G-ORIGEN-01,Catálogo C010 y respaldo,APROBADA,Catálogo sin deriva y dos SHA-256 coincidentes
+G-ORIGEN-02,Aplicación consolidada,APROBADA,C011 y C012 confirmadas en una transacción de 266 ms
+G-ORIGEN-03,Guardas y permisos,APROBADA,Cinco triggers activos; NOWAIT presente y permisos del rol aplicativo preservados
+G-ORIGEN-04,Aislamiento en origen,APROBADA,REPEATABLE READ produjo 0A000 y READ COMMITTED ejecutó la sentencia sin filas
+G-ORIGEN-05,Conservación posterior,APROBADA,Las 12 huellas históricas coincidieron bajo bloqueo y después del COMMIT; sin datos de prueba persistentes

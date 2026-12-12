@@ -1,0 +1,25 @@
+id,descripcion,esperado,obtenido,resultado
+B01-01,Término estrictamente posterior al inicio,0,0,APROBADA
+B01-02,Cierre programado no posterior al inicio,0,0,APROBADA
+B01-03,Publicados sin marca de publicación,,0,OBSERVACION
+B01-04,Publicación a partir del inicio,,0,OBSERVACION
+B01-05,Publicación a partir del cierre programado,,0,OBSERVACION
+B01-06,"Cancelación sin fecha, en el inicio o después",,0,OBSERVACION
+B01-07,Cierre manual en el límite o después,,0,OBSERVACION
+B01-08,Finalizado antes del término o zona declarada desconocida,,0,OBSERVACION
+B01-09,NOW mantiene la marca de transacción,true,true,APROBADA
+B01-10,Santiago UTC-03 en enero y UTC-04 en julio de 2026,true,true,APROBADA
+B01-11,Cruces reales de horario de Santiago en abril y septiembre de 2026,true,true,APROBADA
+B01-12,El límite exacto cierra la convocatoria; el microsegundo anterior admite,true,true,APROBADA
+B03-01,Inscripciones duplicadas por encuentro y jugador,0,0,APROBADA
+B03-02,Inscripción del propio organizador,0,0,APROBADA
+B03-03,Inscripciones activas en encuentros cancelados,0,0,APROBADA
+B03-04,Confirmación anterior a la postulación o posterior al inicio,,0,OBSERVACION
+B04-01,Encuentros con sobrecupo o capacidad fuera de rango,0,0,APROBADA
+B04-02,Encuentro inexistente: contrato actual devuelve NULL,true,true,APROBADA
+B04-03,Cupo físico positivo con convocatoria inactiva,,2,OBSERVACION
+B06-01,Asistencias con inscripción incompatible o registro anterior al término,0,0,APROBADA
+B07-01,Reportes resueltos antes de su creación,,0,OBSERVACION
+B07-02,Sesiones con actividad o revocación anterior a su creación,,0,OBSERVACION
+B08-01,Entradas históricas de auditoría sin actor,,20,OBSERVACION
+B08-02,Entradas de auditoría con claves sensibles evaluadas,0,0,APROBADA

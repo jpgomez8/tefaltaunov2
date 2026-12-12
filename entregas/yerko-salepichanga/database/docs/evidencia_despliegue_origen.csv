@@ -1,0 +1,8 @@
+fecha,id,control,resultado,evidencia
+2026-12-06,ORIGEN-01,Catálogo previo,APROBADA,Secciones y ACL de tablas coincidieron con la línea base
+2026-12-06,ORIGEN-02,Integridad del respaldo,APROBADA,Las tres sumas SHA-256 coincidieron
+2026-12-06,ORIGEN-03,Transacción C002–C005,APROBADA,COMMIT confirmado en 633 ms; huellas verificadas bajo bloqueo antes y después de los cambios
+2026-12-06,ORIGEN-04,Conservación posterior,APROBADA,10 huellas históricas iguales; dos tablas nuevas vacías
+2026-12-06,ORIGEN-05,Inventario posterior,APROBADA,12 tablas; 136 columnas; 161 restricciones; 20 FK; 45 índices; 19 funciones; 17 triggers de usuario
+2026-12-06,ORIGEN-06,Integridad de catálogo,APROBADA,Restricciones aplicadas y validadas; índices válidos activos y listos; triggers habilitados
+2026-12-06,ORIGEN-07,Contrato de cupos y permisos,APROBADA,Las dos consultas devuelven NULL para UUID inexistente; siete funciones nuevas sin EXECUTE para PUBLIC ni el rol aplicativo

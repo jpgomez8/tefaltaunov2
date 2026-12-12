@@ -1,0 +1,17 @@
+origen,destino,regla_propuesta,evidencia
+BORRADOR,BORRADOR,Edición,Revisar fechas
+BORRADOR,PUBLICADO,Permitida con validaciones,Publicación y fecha requieren definición
+BORRADOR,FINALIZADO,Prohibida propuesta,Aceptada históricamente F-17
+BORRADOR,CANCELADO,Permitida por la operación actual,Requiere inicio futuro y motivo
+PUBLICADO,BORRADOR,Prohibida propuesta,Aceptada históricamente F-17
+PUBLICADO,PUBLICADO,Edición condicionada,Reprogramación y jugadores confirmados requieren decisión
+PUBLICADO,FINALIZADO,Permitida propuesta tras el término,Falta operación protegida
+PUBLICADO,CANCELADO,Permitida por la operación actual,Requiere inicio futuro y motivo
+FINALIZADO,BORRADOR,Prohibida propuesta,Aceptada históricamente F-17
+FINALIZADO,PUBLICADO,Prohibida propuesta,Aceptada históricamente F-17
+FINALIZADO,FINALIZADO,Edición a definir,Determinar campos históricos modificables
+FINALIZADO,CANCELADO,Prohibida propuesta,Aceptada históricamente F-17
+CANCELADO,BORRADOR,Prohibida propuesta,Aceptada históricamente F-17
+CANCELADO,PUBLICADO,Prohibida propuesta,Aceptada históricamente F-17
+CANCELADO,FINALIZADO,Prohibida propuesta,Aceptada históricamente F-17
+CANCELADO,CANCELADO,Cancelación repetida devuelve el registro,Determinar campos históricos modificables

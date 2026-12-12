@@ -1,0 +1,21 @@
+{
+  "reprogramacion": {
+    "estado": "Diseño propuesto. La migración actual bloquea los cambios ordinarios de horario desde la primera confirmación.",
+    "modelo": "Conservar la inscripción y su confirmación original. Añadir una revisión de horario por encuentro y una respuesta de reconfirmación por pareja inscripción y revisión. Las revisiones anteriores quedan consultables.",
+    "revision": ["horario anterior y nuevo", "zona horaria", "responsable verificado", "instante", "motivo obligatorio"],
+    "respuesta": ["inscripción", "revisión", "estado pendiente, aceptada, rechazada o vencida", "instante de respuesta"],
+    "operacion": "Bloquear el encuentro, verificar fechas y capacidad, guardar la revisión y abrir la reconfirmación para los confirmados vigentes en una sola transacción. Las asistencias futuras deben referirse a la revisión vigente.",
+    "impacto": "El cálculo de cupos y la elegibilidad de asistencia deberán considerar las respuestas de la revisión vigente sin sobrescribir la cronología anterior. Requiere diseño y migración estructural separados.",
+    "decisiones": [
+      "Definir por cuánto tiempo una reconfirmación pendiente reserva cupo.",
+      "Definir el efecto de rechazo o expiración sobre la inscripción vigente y el saldo.",
+      "Definir si la convocatoria se suspende mientras haya respuestas pendientes y cómo se cancela o reemplaza una revisión."
+    ]
+  },
+  "B-N01": {
+    "historico": "20 entradas sin actor. Conservarlas con actor desconocido.",
+    "vinculo": "F-09. El rol PostgreSQL identifica la sesión técnica; un UUID recibido no identifica por sí mismo al usuario final.",
+    "propuesta_para_D": "Propagar desde un origen de autenticación confiable una identidad de actor verificable y vinculada a la transacción. Diferenciar actor humano, proceso automático y actor desconocido. Registrar también el rol técnico y un identificador de correlación.",
+    "validacion_futura": "Probar que el rol aplicativo no pueda sustituir el actor, que los procesos automáticos se identifiquen explícitamente y que un rollback tampoco deje una atribución residual."
+  }
+}

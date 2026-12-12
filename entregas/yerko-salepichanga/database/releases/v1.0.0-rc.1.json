@@ -1,0 +1,36 @@
+{
+  "version": "v1.0.0-rc.1",
+  "estado": "candidata local auditada, aprobada con observaciones para integración restringida",
+  "fecha": "2026-12-08",
+  "postgresql_verificado": "18.6",
+  "migracion_final": "C012",
+  "inventario": {
+    "tablas": 12,
+    "columnas": 139,
+    "restricciones": 167,
+    "claves_primarias": 12,
+    "claves_foraneas": 22,
+    "indices": 47,
+    "funciones": 24,
+    "triggers_de_usuario": 26,
+    "politicas_rls": 0
+  },
+  "instalacion": "../schema/instalar_c012.sql",
+  "roles": "../schema/roles_c012.sql",
+  "esquema_consolidado": "../schema/esquema_c012.sql",
+  "checksums": "v1.0.0-rc.1.sha256",
+  "historial": "../docs/historial_c001_c012.json",
+  "actualizacion_y_reversion": "../docs/instalacion_y_migraciones.md",
+  "recuperacion": "../docs/respaldo_y_recuperacion.md",
+  "ensayo_recuperacion": "../docs/evidencia_recuperacion_c012.json",
+  "pruebas": ["../docs/cierre_prompt_04.json", "../docs/evidencia_ensayo_prompt_05.csv"],
+  "hallazgos": "../docs/cierre_prompt_04.json",
+  "contrato_integracion": "../docs/contrato_integracion_postgresql.json",
+  "condiciones": [
+    "La auditoría de la Etapa L está cerrada. La liberación definitiva permanece sujeta a las condiciones de integración e infraestructura.",
+    "F-09, F-13 y B-N01 requieren integración verificable antes de habilitar escrituras.",
+    "El clúster local tiene TLS y archivado WAL desactivados.",
+    "RPO, RTO, retención, alertas y copia externa pendientes de aprobación e infraestructura.",
+    "El paquete limpio conserva estructura, roles y permisos; no incorpora datos históricos ni credenciales."
+  ]
+}

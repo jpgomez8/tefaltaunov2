@@ -1,0 +1,85 @@
+{
+  "dictamen": {
+    "F": "Cerrada para la suite vigente",
+    "G": "Cerrada con observaciones",
+    "H": "Cerrada con observaciones; línea base de tres escalas C010 y comparación pareada C010-C012",
+    "prompt_04": "Cerrado"
+  },
+  "recuentos": {
+    "comprobaciones_acumuladas": 629,
+    "aprobadas": 607,
+    "fallos_funcionales": 2,
+    "fallos_instrumentales": 9,
+    "observaciones": 11,
+    "casos_unicos_trazables_F_G": 96,
+    "casos_unicos_F": 70,
+    "escenarios_unicos_G": 26,
+    "ejecuciones_concurrentes_registradas": 32,
+    "ejecuciones_concurrentes_aprobadas": 30,
+    "notas": "556 del informe anterior más 70 ejecuciones de los mismos casos F sobre C012 y 3 controles de origen, huellas y limpieza. Las mediciones H se contabilizan aparte. Los 96 identificadores únicos F/G no aumentaron con la repetición."
+  },
+  "inventario_origen_C012": {
+    "tablas": 12,
+    "columnas": 139,
+    "restricciones": 167,
+    "claves_primarias": 12,
+    "claves_foraneas": 22,
+    "indices": 47,
+    "funciones": 24,
+    "triggers_usuario": 26,
+    "politicas_rls": 0,
+    "indices_invalidos": 0
+  },
+  "migraciones": {
+    "C001": "Incorporada a C002; no aplicada por separado en origen",
+    "C002": "Ciclo de encuentros e inscripciones y correcciones funcionales",
+    "C003": "Cupos efectivos y asistencia",
+    "C004": "Reprogramación y reconfirmación",
+    "C005": "ACL de funciones nuevas",
+    "C006": "Search path y retiro de EXECUTE público innecesario",
+    "C007": "Propietario NOLOGIN y permisos predeterminados",
+    "C008": "FK compuestas de reconfirmaciones",
+    "C009": "Consulta aplicativa restringida de cupos publicados",
+    "C010": "Auditoría de roles técnicos",
+    "C011": "Guarda de cinco tablas críticas contra escrituras REPEATABLE READ",
+    "C012": "NOWAIT al bloquear el encuentro desde un UPDATE de inscripción",
+    "estado_C002_a_C012": "Aplicadas y verificadas en origen"
+  },
+  "hallazgos": {
+    "corregidos_en_origen": {
+      "F-02": "Asistencia solo en encuentro finalizado.",
+      "F-03": "Protección de identidad y metadatos de inscripciones.",
+      "F-04": "C012 corrige la inversión reproducida; 40P01 antes, 55P03 y cancelación íntegra en ensayo posterior; NOWAIT verificado en origen.",
+      "F-05": "Redundancias de fechas eliminadas con C001 integrada y C004.",
+      "F-06": "Comprobaciones explícitas de referencia faltante en confirmación y baja.",
+      "F-08": "Disponibilidad efectiva separada del saldo físico.",
+      "F-10": "Propiedad de funciones separada del superusuario.",
+      "F-11": "Rutas de búsqueda explícitas.",
+      "F-12": "EXECUTE público innecesario retirado en las funciones evaluadas.",
+      "F-14": "Propiedad de tablas en rol NOLOGIN.",
+      "F-17": "Ciclo de encuentros protegido.",
+      "E-N01": "Claves foráneas compuestas protegen coherencia de reconfirmaciones.",
+      "G-N01": "C011 bloquea escrituras críticas bajo REPEATABLE READ; 0A000 verificado en origen."
+    },
+    "mitigados": {
+      "F-01": "Cinco carreras de asistencia en C012 con estados y auditoría coherentes.",
+      "F-15": "La aplicación carece de DML directo; las futuras escrituras requieren interfaz controlada.",
+      "F-16": "Acceso directo bloqueado; reevaluar RLS si cambia la superficie."
+    },
+    "pendientes_de_integracion": {
+      "F-09": "Verificar identidad del usuario final con emisor autenticado.",
+      "F-13": "La consulta de cupos está habilitada; escrituras de negocio pendientes de autorización ligada al actor.",
+      "B-N01": "C010 registra roles técnicos; verificar atribución del actor de negocio."
+    },
+    "descartados": {
+      "F-07": "NULL para encuentro inexistente es el contrato documentado y comprobado."
+    }
+  },
+  "riesgos_residuales": [
+    "Los cruces ensayados cubren las rutas probadas. Las transacciones administrativas deben respetar el orden encuentro antes de inscripción y el contrato de reintentos.",
+    "Se compararon C010 y C012 en conjunto sobre 10.000 usuarios sintéticos idénticos; no se atribuyó un coste por migración ni se extrapolaron esos resultados a las otras escalas.",
+    "Distribución geográfica limitada, una asistencia por escala, series de carga cortas y sin medición de capacidad máxima.",
+    "Datos históricos de procedencia no demostrada conservados."
+  ],
+  "integracion": "Mantener denegadas las escrituras de negocio hasta verificar identidad, autorización y atribución con el emisor real y el pool. No se iniciaron I, J, K ni L."
+}

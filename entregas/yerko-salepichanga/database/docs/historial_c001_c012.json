@@ -1,0 +1,180 @@
+[
+  {
+    "id": "C001",
+    "fecha_aplicacion_origen": null,
+    "dependencias": [],
+    "hallazgos": "F-05",
+    "objetos": "Cascada de cancelación",
+    "estado": "Verificada como parte de C002; no aplicada por separado",
+    "sql": "../migrations/C001_f05.sql",
+    "reversion": "../rollback/C001_f05.sql",
+    "evidencia": "evidencia_c001.csv",
+    "compatibilidad": "PostgreSQL 18; validar origen, dependencias, datos y permisos antes de aplicar",
+    "observaciones": null
+  },
+  {
+    "id": "C002",
+    "fecha_aplicacion_origen": "2026-12-06",
+    "dependencias": [
+      "C001 (incluida)"
+    ],
+    "hallazgos": "F-03 F-05 F-06 F-17",
+    "objetos": "Encuentros, inscripciones y ciclos",
+    "estado": "Aplicada y verificada",
+    "sql": "../migrations/C002_grupo_1.sql",
+    "reversion": "../rollback/C002_grupo_1.sql",
+    "evidencia": "evidencia_despliegue_origen.csv",
+    "compatibilidad": "PostgreSQL 18; validar origen, dependencias, datos y permisos antes de aplicar",
+    "observaciones": null
+  },
+  {
+    "id": "C003",
+    "fecha_aplicacion_origen": "2026-12-06",
+    "dependencias": [
+      "C002"
+    ],
+    "hallazgos": "F-02 F-07 F-08",
+    "objetos": "Cupos efectivos y asistencia",
+    "estado": "Aplicada y verificada",
+    "sql": "../migrations/C003_grupo_2.sql",
+    "reversion": "../rollback/C003_grupo_2.sql",
+    "evidencia": "evidencia_despliegue_origen.csv",
+    "compatibilidad": "PostgreSQL 18; validar origen, dependencias, datos y permisos antes de aplicar",
+    "observaciones": null
+  },
+  {
+    "id": "C004",
+    "fecha_aplicacion_origen": "2026-12-06",
+    "dependencias": [
+      "C003"
+    ],
+    "hallazgos": "F-05 F-17",
+    "objetos": "Reprogramaciones, reconfirmaciones y reservas",
+    "estado": "Aplicada y verificada",
+    "sql": "../migrations/C004_reprogramacion.sql",
+    "reversion": "../rollback/C004_reprogramacion.sql",
+    "evidencia": "evidencia_despliegue_origen.csv",
+    "compatibilidad": "PostgreSQL 18; validar origen, dependencias, datos y permisos antes de aplicar",
+    "observaciones": "Guardas de reversión protegen datos históricos; usar plan de conservación si ya existe historial."
+  },
+  {
+    "id": "C005",
+    "fecha_aplicacion_origen": "2026-12-06",
+    "dependencias": [
+      "C004"
+    ],
+    "hallazgos": "F-12",
+    "objetos": "ACL de operaciones nuevas",
+    "estado": "Aplicada y verificada",
+    "sql": "../migrations/C005_acl_funciones_nuevas.sql",
+    "reversion": "../rollback/C005_acl_funciones_nuevas.sql",
+    "evidencia": "evidencia_despliegue_origen.csv",
+    "compatibilidad": "PostgreSQL 18; validar origen, dependencias, datos y permisos antes de aplicar",
+    "observaciones": null
+  },
+  {
+    "id": "C006",
+    "fecha_aplicacion_origen": "2026-12-08",
+    "dependencias": [
+      "C005"
+    ],
+    "hallazgos": "F-11 F-12",
+    "objetos": "Rutas de búsqueda y retiro de EXECUTE público",
+    "estado": "Aplicada y verificada",
+    "sql": "../migrations/C006_funciones_minimo_privilegio.sql",
+    "reversion": "../rollback/C006_funciones_minimo_privilegio.sql",
+    "evidencia": "evidencia_despliegue_c006_c007.csv",
+    "compatibilidad": "PostgreSQL 18; validar origen, dependencias, datos y permisos antes de aplicar",
+    "observaciones": null
+  },
+  {
+    "id": "C007",
+    "fecha_aplicacion_origen": "2026-12-08",
+    "dependencias": [
+      "C006"
+    ],
+    "hallazgos": "F-10 F-14",
+    "objetos": "Propiedad y ACL predeterminadas",
+    "estado": "Aplicada y verificada",
+    "sql": "../migrations/C007_propietario_aplicativo.sql",
+    "reversion": "../rollback/C007_propietario_aplicativo.sql",
+    "evidencia": "evidencia_despliegue_c006_c007.csv",
+    "compatibilidad": "PostgreSQL 18; validar origen, dependencias, datos y permisos antes de aplicar",
+    "observaciones": null
+  },
+  {
+    "id": "C008",
+    "fecha_aplicacion_origen": "2026-12-08",
+    "dependencias": [
+      "C007"
+    ],
+    "hallazgos": "E-N01",
+    "objetos": "Claves foráneas compuestas de reconfirmaciones",
+    "estado": "Aplicada y verificada",
+    "sql": "../migrations/C008_integridad_reconfirmacion.sql",
+    "reversion": "../rollback/C008_integridad_reconfirmacion.sql",
+    "evidencia": "evidencia_despliegue_c008_c009.csv",
+    "compatibilidad": "PostgreSQL 18; validar origen, dependencias, datos y permisos antes de aplicar",
+    "observaciones": null
+  },
+  {
+    "id": "C009",
+    "fecha_aplicacion_origen": "2026-12-08",
+    "dependencias": [
+      "C008"
+    ],
+    "hallazgos": "F-13",
+    "objetos": "Consulta restringida de cupos publicados",
+    "estado": "Aplicada y verificada",
+    "sql": "../migrations/C009_consulta_cupos_app.sql",
+    "reversion": "../rollback/C009_consulta_cupos_app.sql",
+    "evidencia": "evidencia_despliegue_c008_c009.csv",
+    "compatibilidad": "PostgreSQL 18; validar origen, dependencias, datos y permisos antes de aplicar",
+    "observaciones": null
+  },
+  {
+    "id": "C010",
+    "fecha_aplicacion_origen": "2026-12-08",
+    "dependencias": [
+      "C009"
+    ],
+    "hallazgos": "B-N01",
+    "objetos": "Auditoría de roles técnicos",
+    "estado": "Aplicada y verificada",
+    "sql": "../migrations/C010_auditoria_tecnica.sql",
+    "reversion": "../rollback/C010_auditoria_tecnica.sql",
+    "evidencia": "evidencia_despliegue_c010.csv",
+    "compatibilidad": "PostgreSQL 18; validar origen, dependencias, datos y permisos antes de aplicar",
+    "observaciones": "Guardas de reversión protegen datos históricos; usar plan de conservación si ya existe historial."
+  },
+  {
+    "id": "C011",
+    "fecha_aplicacion_origen": "2026-12-08",
+    "dependencias": [
+      "C010"
+    ],
+    "hallazgos": "G-N01",
+    "objetos": "Guarda de aislamiento en cinco tablas de escritura",
+    "estado": "Aplicada y verificada",
+    "sql": "../migrations/C011_aislamiento_escrituras.sql",
+    "reversion": "../rollback/C011_aislamiento_escrituras.sql",
+    "evidencia": "evidencia_despliegue_c011_c012.csv",
+    "compatibilidad": "PostgreSQL 18; validar origen, dependencias, datos y permisos antes de aplicar",
+    "observaciones": null
+  },
+  {
+    "id": "C012",
+    "fecha_aplicacion_origen": "2026-12-08",
+    "dependencias": [
+      "C011"
+    ],
+    "hallazgos": "F-04",
+    "objetos": "NOWAIT al intentar bloquear el encuentro desde inscripción",
+    "estado": "Aplicada y verificada",
+    "sql": "../migrations/C012_orden_bloqueo_inscripcion.sql",
+    "reversion": "../rollback/C012_orden_bloqueo_inscripcion.sql",
+    "evidencia": "evidencia_despliegue_c011_c012.csv",
+    "compatibilidad": "PostgreSQL 18; validar origen, dependencias, datos y permisos antes de aplicar",
+    "observaciones": null
+  }
+]

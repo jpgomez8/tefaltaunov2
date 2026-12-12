@@ -1,0 +1,21 @@
+check,estado,evidencia,pendiente
+D.01,Diseño verificado parcialmente,Matriz de roles y confianza; C007 ensayada,Autorizar origen y acordar el operador de migraciones y los consumidores reales
+D.02,Verificado en origen,C007 transfiere 12 tablas 19 funciones e índices y secuencia asociados,Definir el operador de migraciones
+D.03,Verificado en origen,19 INVOKER con ruta explícita,Revisar las futuras funciones de integración
+D.04,Validado en copia con límites,C006 retira 8 EXECUTE públicos; C007 prueba ACL predeterminada; CONNECT y TEMP observados,Evaluar CONNECT y TEMP con consumidores reales; no hay cambios globales
+D.05,Parcial,C009 desplegada y verificada en origen con una interfaz de lectura sin datos privados,Las escrituras siguen pendientes de un actor verificable
+D.06,Dependiente de integración,Origen sin sesiones ni función verificadora; contrato de confianza y transacción documentado,Emisor autenticado y pruebas con su sistema real
+D.07,Mitigación técnica verificada en origen,C010 diferencia rol de conexión y ejecución; 20 entradas históricas conservadas; prueba reversible,Actor de negocio pendiente de integración
+D.08,Decisión documentada,12 entidades evaluadas; no hay acceso directo de app ni políticas activas,Reevaluar aislamiento por fila si se habilita acceso SQL directo
+D.09,Parcial verificado,No se observaron claves sensibles evaluadas en auditoría; lecturas sensibles rechazadas,Revisar proyección y errores de futuras operaciones autorizadas
+D.10,Parcial,Unicidad y expiración por evidencia histórica; FK y cascada probadas,Semántica de validación revocación y retención con integración
+D.11,Verificación PostgreSQL ejecutada,Conexiones reales rechazan escritura de negocio e INSERT UPDATE DELETE de auditoría con 42501,Escenarios de sesiones y escrituras autenticadas requieren emisor real
+D.12,Cerrado con condiciones de integración,C010 desplegada y verificada; contrato de integración documentado,F-09 y B-N01 dependientes de integración
+E.01,Verificado en origen,12 tablas 139 columnas 167 restricciones 12 PK 22 FK 47 índices 23 funciones 21 triggers,Conservar inventario posterior a C010
+E.02,Verificado en origen,22 FK; dos FK compuestas nuevas aplicadas y validadas; las huellas de datos se conservan,
+E.03,Verificado sobre datos actuales,Sin reconfirmaciones cruzadas o revisiones abiertas; se conserva evidencia C004,Cobertura continua después de habilitar escrituras
+E.04,Verificado para predicados evaluados,Sin anomalías de cronología de sesiones o confirmaciones,La tabla de sesiones está vacía; quedan casos de integración
+E.05,Verificado para predicados evaluados,Cero sobrecupos y asistencias incompatibles,Concurrencia exhaustiva pertenece a G
+E.06,Completo con observación,32 filas conservadas y procedencia histórica no demostrada registrada,No hay lote de limpieza autorizado
+E.07,Verificado en copia,Regresión y huellas sin cambios; reversión y reaplicación de C006–C007,F-01 y F-04 continúan en G
+E.08,Cerrado con observación,C008 desplegada y verificada; respaldo C007 recuperado,Conservar evidencia de procedencia no demostrada

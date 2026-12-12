@@ -1,0 +1,11 @@
+id,clasificacion,etapa,justificacion,criterio_de_aceptacion
+D-ACTOR,Transferida,D,F-09 a F-16 y B-N01 corresponden al modelo general de identidad y privilegios,Verificar atribución humana y automática y privilegios efectivos sin rellenar actores históricos
+G-ASIS,Transferida,G,F-01 tiene evidencia focalizada de duplicados concurrentes; falta certificación amplia,Verificar registro edición y consistencia bajo concurrencia y documentar estado final
+G-LOCK,Transferida,G,F-04 cuenta con seis ensayos focalizados; faltan caminos simultáneos de la matriz extensa,Confirmar orden global y ausencia de sobrecupos en escenarios y niveles de aislamiento definidos
+H-PERF,Transferida,H,Los tiempos de concurrencia incluyen una espera deliberada y no son una medición productiva,Medir planes y tiempos de cupos y reconfirmación con cardinalidades representativas
+E-SES,Transferida,E,La persistencia y su cronología nominal están probadas; falta evaluar historial inconsistente,Definir y verificar la política de revocación actividad y tratamiento de inconsistencias
+K-DOC,Transferida,K,La política de retención de auditoría excede la corrección funcional,Documentar retención y mantenimiento con la evidencia de auditoría disponible
+F-REG,Transferida,F,La regresión focalizada cubre reglas actuales; quedan combinaciones adicionales de validación continua,Automatizar bordes reproducibles sin alterar el reloj ni degradar validaciones
+INT-CUPOS,Dependiente de integración,Integración,Los únicos consumidores internos se verificaron; todavía no existe backend,Usar funciones de cupos y distinguir NULL de cero y confirmación histórica de vigencia
+R-REV,Riesgo residual,C,El rollback de C004 protege el historial y solo retira tablas de revisión vacías,Durante la ventana de despliegue impedir uso de reprogramación; si hay historial conservarlo y usar una corrección hacia adelante o un plan de recuperación que lo preserve
+C-ORIGEN,Completada,C,Autorización explícita y confirmación de C002 a C005 en una transacción,Catálogo y respaldo verificados; huellas históricas e inventario posterior coincidentes

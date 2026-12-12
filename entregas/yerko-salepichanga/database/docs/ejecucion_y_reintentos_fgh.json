@@ -1,0 +1,33 @@
+{
+  "ejecucion": {
+    "ejecutor": "database/tests/invocar_paquete_aislado.ps1",
+    "modo_FGH": "-ValidarFGH",
+    "modo_solo_H": "-ValidarFGH -SoloRendimiento",
+    "modo_regresion_C011": "-ValidarC011",
+    "destino": "Clúster aislado de A. No ejecutar envolviendo el arranque pg_ctl en una tubería de captura.",
+    "evidencia": "Planes y logs de pgbench fuera de Git; CSV versionado solo con resultados agregados.",
+    "limites": "Bases desechables, máximo diez conexiones de carga, una sola hebra pgbench, tasa objetivo 100/s, cuatro segundos por lote, mínimo 3 GiB libres antes de cada escala."
+  },
+  "cobertura": {
+    "catalogo": "etapa_f_catalogo.sql y etapa_a_diagnostico.sql",
+    "ciclo": "etapa_b_matriz_cierre.sql y etapa_b_regresion_operaciones.sql",
+    "capacidad_y_fechas": "etapa_b_regresion_reglas.sql y etapa_b_regresion_adicional.sql",
+    "reprogramaciones": "etapa_b_reprogramacion.sql",
+    "usuarios_sesiones_catalogos": "etapa_e_referencias.sql y etapa_b_matriz_cierre.sql",
+    "asistencias_reportes": "etapa_b_regresion_reglas.sql",
+    "auditoria": "etapa_b_regresion_c001.sql y contexto_tecnico_c010.sql",
+    "permisos": "consulta_c009.sql, propietario_c007.sql y permisos_c006.ps1",
+    "migraciones": "Scripts históricos guardados; no se repiten migraciones funcionales antiguas sin justificación."
+  },
+  "reintentos": {
+    "40001": "Reintentar la transacción completa con espera acotada y variación; refrescar lecturas e identidad.",
+    "57014": "Tratar como cancelación o timeout; finalizar la transacción y confirmar el resultado antes de reintentar.",
+    "aislamiento_preferido": "READ COMMITTED para comandos operativos; evitar mezclas de niveles en una misma ruta transaccional.",
+    "40P01": "Reintentar la transacción completa con espera acotada; revisar el orden encuentro antes de inscripción si persiste.",
+    "55P03": "Reintentar solo si el comando es idempotente y el presupuesto de espera lo permite.",
+    "57P01": "Restablecer conexión y verificar resultado comprometido mediante la clave idempotente antes de repetir.",
+    "0A000": "C011 rechaza escrituras con REPEATABLE READ. Abrir una nueva transacción READ COMMITTED.",
+    "restricciones": "23503, 23505, 23514, 42501 y P0001 normalmente exigen resolver la condición de negocio, referencia o permisos."
+  },
+  "historico_H": "Antecedente aportado de 5,21 ms en cuatro consultas a escala histórica 100.000 y base de aproximadamente 284 MB. No hay planes ni archivos de datos de ese ensayo en el proyecto; no se compara como si fueran la misma carga."
+}

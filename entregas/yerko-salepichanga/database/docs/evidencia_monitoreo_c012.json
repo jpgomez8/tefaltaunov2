@@ -1,0 +1,205 @@
+[
+  {
+    "seccion": "configuracion",
+    "datos": {
+      "ssl": "off",
+      "port": "5432",
+      "TimeZone": "America/Santiago",
+      "work_mem": "4096kB",
+      "wal_level": "replica",
+      "autovacuum": "on",
+      "archive_mode": "off",
+      "lock_timeout": "0ms",
+      "max_wal_size": "1024MB",
+      "track_counts": "on",
+      "server_version": "18.6",
+      "shared_buffers": "163848kB",
+      "log_connections": "",
+      "max_connections": "100",
+      "server_encoding": "UTF8",
+      "listen_addresses": "*",
+      "track_activities": "on",
+      "logging_collector": "on",
+      "statement_timeout": "10000ms",
+      "checkpoint_timeout": "300s",
+      "log_disconnections": "off",
+      "password_encryption": "scram-sha-256",
+      "maintenance_work_mem": "65536kB",
+      "autovacuum_max_workers": "3",
+      "ssl_min_protocol_version": "TLSv1.2",
+      "log_min_duration_statement": "-1ms",
+      "superuser_reserved_connections": "3",
+      "idle_in_transaction_session_timeout": "0ms"
+    }
+  },
+  {
+    "seccion": "autenticacion",
+    "datos": {
+      "reglas": 6,
+      "errores": 0,
+      "metodos": [
+        "scram-sha-256"
+      ]
+    }
+  },
+  {
+    "seccion": "base",
+    "datos": {
+      "base": "salepichanga_db",
+      "conexiones": 2,
+      "recuperacion": false,
+      "tamano_bytes": 9705151,
+      "fatal_acumulados": 0,
+      "sesiones_terminadas": 0,
+      "deadlocks_acumulados": 0,
+      "sesiones_abandonadas": 4,
+      "reinicio_estadisticas": null
+    }
+  },
+  {
+    "seccion": "sesiones",
+    "datos": {
+      "activas": 0,
+      "inactivas": 1,
+      "sesiones_tls": 0,
+      "consultas_mas_30s": 0,
+      "en_espera_de_lock": 0,
+      "idle_en_transaccion": 0,
+      "transacciones_mas_60s": 0
+    }
+  },
+  {
+    "seccion": "bloqueos",
+    "datos": null
+  },
+  {
+    "seccion": "almacenamiento",
+    "datos": [
+      {
+        "tabla": "auditoria",
+        "total_bytes": 172032,
+        "indices_bytes": 65536,
+        "filas_estimadas": 0,
+        "muertas_estimadas": 1,
+        "ultimo_autovacuum": null,
+        "ultimo_autoanalyze": null
+      },
+      {
+        "tabla": "encuentros",
+        "total_bytes": 114688,
+        "indices_bytes": 98304,
+        "filas_estimadas": 0,
+        "muertas_estimadas": 0,
+        "ultimo_autovacuum": null,
+        "ultimo_autoanalyze": null
+      },
+      {
+        "tabla": "inscripciones",
+        "total_bytes": 114688,
+        "indices_bytes": 98304,
+        "filas_estimadas": 0,
+        "muertas_estimadas": 0,
+        "ultimo_autovacuum": null,
+        "ultimo_autoanalyze": null
+      },
+      {
+        "tabla": "comunas",
+        "total_bytes": 73728,
+        "indices_bytes": 65536,
+        "filas_estimadas": 0,
+        "muertas_estimadas": 0,
+        "ultimo_autovacuum": null,
+        "ultimo_autoanalyze": null
+      },
+      {
+        "tabla": "actividades",
+        "total_bytes": 65536,
+        "indices_bytes": 49152,
+        "filas_estimadas": 0,
+        "muertas_estimadas": 0,
+        "ultimo_autovacuum": null,
+        "ultimo_autoanalyze": null
+      },
+      {
+        "tabla": "reportes",
+        "total_bytes": 57344,
+        "indices_bytes": 49152,
+        "filas_estimadas": 0,
+        "muertas_estimadas": 0,
+        "ultimo_autovacuum": null,
+        "ultimo_autoanalyze": null
+      },
+      {
+        "tabla": "usuarios",
+        "total_bytes": 49152,
+        "indices_bytes": 32768,
+        "filas_estimadas": 0,
+        "muertas_estimadas": 0,
+        "ultimo_autovacuum": null,
+        "ultimo_autoanalyze": null
+      },
+      {
+        "tabla": "lugares",
+        "total_bytes": 49152,
+        "indices_bytes": 32768,
+        "filas_estimadas": 0,
+        "muertas_estimadas": 0,
+        "ultimo_autovacuum": null,
+        "ultimo_autoanalyze": null
+      },
+      {
+        "tabla": "asistencias",
+        "total_bytes": 49152,
+        "indices_bytes": 40960,
+        "filas_estimadas": 0,
+        "muertas_estimadas": 0,
+        "ultimo_autovacuum": null,
+        "ultimo_autoanalyze": null
+      },
+      {
+        "tabla": "sesiones",
+        "total_bytes": 40960,
+        "indices_bytes": 32768,
+        "filas_estimadas": 0,
+        "muertas_estimadas": 0,
+        "ultimo_autovacuum": null,
+        "ultimo_autoanalyze": null
+      },
+      {
+        "tabla": "reprogramaciones",
+        "total_bytes": 32768,
+        "indices_bytes": 24576,
+        "filas_estimadas": 0,
+        "muertas_estimadas": 0,
+        "ultimo_autovacuum": null,
+        "ultimo_autoanalyze": null
+      },
+      {
+        "tabla": "reconfirmaciones",
+        "total_bytes": 24576,
+        "indices_bytes": 16384,
+        "filas_estimadas": 0,
+        "muertas_estimadas": 0,
+        "ultimo_autovacuum": null,
+        "ultimo_autoanalyze": null
+      }
+    ]
+  },
+  {
+    "seccion": "wal",
+    "datos": {
+      "archivos_ok": 0,
+      "ultimo_exito": null,
+      "ultimo_fallo": null,
+      "archivos_fallidos": 0
+    }
+  },
+  {
+    "seccion": "pg_stat_statements",
+    "datos": {
+      "instalado": false,
+      "disponible": true,
+      "precargado": false
+    }
+  }
+]

@@ -1,0 +1,279 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/database/generated"
+  previewFeatures = ["partialIndexes"]
+  moduleFormat    = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model actividades {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre         String       @unique @db.VarChar(100)
+  slug           String       @unique @db.VarChar(100)
+  descripcion    String?
+  icono          String?      @db.VarChar(255)
+  activo         Boolean      @default(true)
+  creado_en      DateTime     @default(now()) @db.Timestamptz(6)
+  actualizado_en DateTime     @default(now()) @db.Timestamptz(6)
+  encuentros     encuentros[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model asistencias {
+  id                                            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  inscripcion_id                                String        @unique @db.Uuid
+  estado                                        String        @default("SIN_VERIFICAR") @db.VarChar(20)
+  registrada_por                                String?       @db.Uuid
+  registrada_en                                 DateTime?     @db.Timestamptz(6)
+  observaciones                                 String?
+  revision_solicitada_en                        DateTime?     @db.Timestamptz(6)
+  motivo_revision                               String?
+  resuelta_por                                  String?       @db.Uuid
+  resuelta_en                                   DateTime?     @db.Timestamptz(6)
+  motivo_resolucion                             String?
+  creado_en                                     DateTime      @default(now()) @db.Timestamptz(6)
+  actualizado_en                                DateTime      @default(now()) @db.Timestamptz(6)
+  inscripciones                                 inscripciones @relation(fields: [inscripcion_id], references: [id], onUpdate: NoAction, map: "fk_asistencia_inscripcion")
+  usuarios_asistencias_registrada_porTousuarios usuarios?     @relation("asistencias_registrada_porTousuarios", fields: [registrada_por], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_asistencia_registrador")
+  usuarios_asistencias_resuelta_porTousuarios   usuarios?     @relation("asistencias_resuelta_porTousuarios", fields: [resuelta_por], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_asistencia_responsable")
+
+  @@index([registrada_por], map: "idx_asistencias_registrada_por")
+  @@index([resuelta_por], map: "idx_asistencias_resuelta_por")
+  @@index([revision_solicitada_en], map: "idx_asistencias_revision", where: raw("((estado)::text = 'EN_REVISION'::text)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model auditoria {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id       String?   @db.Uuid
+  entidad          String    @db.VarChar(100)
+  entidad_id       String    @db.Uuid
+  accion           String    @db.VarChar(50)
+  datos_anteriores Json?
+  datos_nuevos     Json?
+  motivo           String?
+  direccion_ip     String?   @db.Inet
+  user_agent       String?
+  creado_en        DateTime  @default(now()) @db.Timestamptz(6)
+  rol_conexion     String?
+  rol_ejecucion    String?
+  usuarios         usuarios? @relation(fields: [usuario_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_auditoria_usuario")
+
+  @@index([entidad, entidad_id, creado_en(sort: Desc)], map: "idx_auditoria_entidad")
+  @@index([creado_en(sort: Desc)], map: "idx_auditoria_fecha")
+  @@index([usuario_id, creado_en(sort: Desc)], map: "idx_auditoria_usuario")
+}
+
+model comunas {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codigo_comuna  String    @unique @db.VarChar(10)
+  nombre         String    @db.VarChar(100)
+  provincia      String    @db.VarChar(100)
+  region         String    @db.VarChar(100)
+  activo         Boolean   @default(true)
+  creado_en      DateTime  @default(now()) @db.Timestamptz(6)
+  actualizado_en DateTime  @default(now()) @db.Timestamptz(6)
+  lugares        lugares[]
+
+  @@unique([nombre, region], map: "uq_comuna_region")
+  @@index([region, provincia], map: "idx_comunas_region_provincia")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model encuentros {
+  id                      String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizador_id          String             @db.Uuid
+  actividad_id            String             @db.Uuid
+  lugar_id                String             @db.Uuid
+  titulo                  String             @db.VarChar(150)
+  descripcion             String?
+  instrucciones_privadas  String?
+  inicio_en               DateTime           @db.Timestamptz(6)
+  termino_en              DateTime           @db.Timestamptz(6)
+  cierre_postulaciones_en DateTime           @db.Timestamptz(6)
+  cierre_manual_en        DateTime?          @db.Timestamptz(6)
+  zona_horaria            String             @default("America/Santiago") @db.VarChar(100)
+  max_participantes       Int
+  vacantes_ofertadas      Int
+  aporte_clp              Int                @default(0)
+  estado                  String             @default("BORRADOR") @db.VarChar(20)
+  publicado_en            DateTime?          @db.Timestamptz(6)
+  cancelado_en            DateTime?          @db.Timestamptz(6)
+  motivo_cancelacion      String?
+  creado_en               DateTime           @default(now()) @db.Timestamptz(6)
+  actualizado_en          DateTime           @default(now()) @db.Timestamptz(6)
+  actividades             actividades        @relation(fields: [actividad_id], references: [id], onUpdate: NoAction, map: "fk_encuentro_actividad")
+  lugares                 lugares            @relation(fields: [lugar_id], references: [id], onUpdate: NoAction, map: "fk_encuentro_lugar")
+  usuarios                usuarios           @relation(fields: [organizador_id], references: [id], onUpdate: NoAction, map: "fk_encuentro_organizador")
+  inscripciones           inscripciones[]
+  reportes                reportes[]
+  reprogramaciones        reprogramaciones[]
+
+  @@index([actividad_id], map: "idx_encuentros_actividad")
+  @@index([cierre_postulaciones_en], map: "idx_encuentros_cierre", where: raw("((estado)::text = 'PUBLICADO'::text)"))
+  @@index([estado, inicio_en, id], map: "idx_encuentros_estado_inicio")
+  @@index([lugar_id, inicio_en], map: "idx_encuentros_lugar")
+  @@index([organizador_id, inicio_en(sort: Desc)], map: "idx_encuentros_organizador")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model inscripciones {
+  id                                                                           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  encuentro_id                                                                 String             @db.Uuid
+  usuario_id                                                                   String             @db.Uuid
+  estado                                                                       String             @default("PENDIENTE") @db.VarChar(30)
+  mensaje                                                                      String?
+  postulada_en                                                                 DateTime           @default(now()) @db.Timestamptz(6)
+  confirmada_en                                                                DateTime?          @db.Timestamptz(6)
+  resuelta_en                                                                  DateTime?          @db.Timestamptz(6)
+  resuelta_por                                                                 String?            @db.Uuid
+  cancelada_en                                                                 DateTime?          @db.Timestamptz(6)
+  motivo_cancelacion                                                           String?
+  actualizado_en                                                               DateTime           @default(now()) @db.Timestamptz(6)
+  asistencias                                                                  asistencias?
+  encuentros                                                                   encuentros         @relation(fields: [encuentro_id], references: [id], onUpdate: NoAction, map: "fk_inscripcion_encuentro")
+  usuarios_inscripciones_resuelta_porTousuarios                                usuarios?          @relation("inscripciones_resuelta_porTousuarios", fields: [resuelta_por], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_inscripcion_responsable")
+  usuarios_inscripciones_usuario_idTousuarios                                  usuarios           @relation("inscripciones_usuario_idTousuarios", fields: [usuario_id], references: [id], onUpdate: NoAction, map: "fk_inscripcion_usuario")
+  reconfirmaciones_reconfirmaciones_inscripcion_id_encuentro_idToinscripciones reconfirmaciones[] @relation("reconfirmaciones_inscripcion_id_encuentro_idToinscripciones")
+  reconfirmaciones_reconfirmaciones_inscripcion_idToinscripciones              reconfirmaciones[] @relation("reconfirmaciones_inscripcion_idToinscripciones")
+
+  @@unique([encuentro_id, usuario_id], map: "uq_inscripcion_encuentro_usuario")
+  @@unique([id, encuentro_id], map: "uq_inscripcion_id_encuentro")
+  @@index([encuentro_id, estado], map: "idx_inscripciones_encuentro_estado")
+  @@index([resuelta_por], map: "idx_inscripciones_resuelta_por")
+  @@index([usuario_id, estado], map: "idx_inscripciones_usuario_estado")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model lugares {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  comuna_id      String       @db.Uuid
+  nombre         String       @db.VarChar(150)
+  direccion      String       @db.VarChar(255)
+  descripcion    String?
+  latitud        Decimal?     @db.Decimal(9, 6)
+  longitud       Decimal?     @db.Decimal(9, 6)
+  activo         Boolean      @default(true)
+  creado_en      DateTime     @default(now()) @db.Timestamptz(6)
+  actualizado_en DateTime     @default(now()) @db.Timestamptz(6)
+  encuentros     encuentros[]
+  comunas        comunas      @relation(fields: [comuna_id], references: [id], onUpdate: NoAction, map: "fk_lugar_comuna")
+
+  @@unique([comuna_id, nombre, direccion], map: "uq_lugar_direccion")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model reconfirmaciones {
+  reprogramacion_id                                                                  String           @db.Uuid
+  inscripcion_id                                                                     String           @db.Uuid
+  respuesta                                                                          String           @default("PENDIENTE")
+  respondida_en                                                                      DateTime?        @db.Timestamptz(6)
+  encuentro_id                                                                       String           @db.Uuid
+  inscripciones_reconfirmaciones_inscripcion_id_encuentro_idToinscripciones          inscripciones    @relation("reconfirmaciones_inscripcion_id_encuentro_idToinscripciones", fields: [inscripcion_id, encuentro_id], references: [id, encuentro_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_reconfirmacion_inscripcion_encuentro")
+  reprogramaciones_reconfirmaciones_reprogramacion_id_encuentro_idToreprogramaciones reprogramaciones @relation("reconfirmaciones_reprogramacion_id_encuentro_idToreprogramaciones", fields: [reprogramacion_id, encuentro_id], references: [id, encuentro_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_reconfirmacion_revision_encuentro")
+  inscripciones_reconfirmaciones_inscripcion_idToinscripciones                       inscripciones    @relation("reconfirmaciones_inscripcion_idToinscripciones", fields: [inscripcion_id], references: [id], onUpdate: NoAction)
+  reprogramaciones_reconfirmaciones_reprogramacion_idToreprogramaciones              reprogramaciones @relation("reconfirmaciones_reprogramacion_idToreprogramaciones", fields: [reprogramacion_id], references: [id], onUpdate: NoAction)
+
+  @@id([reprogramacion_id, inscripcion_id])
+  @@index([inscripcion_id], map: "reconfirmaciones_inscripcion_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model reportes {
+  id                                         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  encuentro_id                               String     @db.Uuid
+  denunciante_id                             String     @db.Uuid
+  denunciado_id                              String?    @db.Uuid
+  categoria                                  String     @db.VarChar(50)
+  descripcion                                String
+  estado                                     String     @default("RECIBIDO") @db.VarChar(20)
+  moderador_id                               String?    @db.Uuid
+  resolucion                                 String?
+  resuelto_en                                DateTime?  @db.Timestamptz(6)
+  creado_en                                  DateTime   @default(now()) @db.Timestamptz(6)
+  actualizado_en                             DateTime   @default(now()) @db.Timestamptz(6)
+  usuarios_reportes_denunciado_idTousuarios  usuarios?  @relation("reportes_denunciado_idTousuarios", fields: [denunciado_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_reporte_denunciado")
+  usuarios_reportes_denunciante_idTousuarios usuarios   @relation("reportes_denunciante_idTousuarios", fields: [denunciante_id], references: [id], onUpdate: NoAction, map: "fk_reporte_denunciante")
+  encuentros                                 encuentros @relation(fields: [encuentro_id], references: [id], onUpdate: NoAction, map: "fk_reporte_encuentro")
+  usuarios_reportes_moderador_idTousuarios   usuarios?  @relation("reportes_moderador_idTousuarios", fields: [moderador_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_reporte_moderador")
+
+  @@index([denunciado_id], map: "idx_reportes_denunciado")
+  @@index([denunciante_id], map: "idx_reportes_denunciante")
+  @@index([encuentro_id], map: "idx_reportes_encuentro")
+  @@index([estado, creado_en(sort: Desc)], map: "idx_reportes_estado_fecha")
+  @@index([moderador_id], map: "idx_reportes_moderador")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model reprogramaciones {
+  id                                                                                 String             @id @db.Uuid
+  orden                                                                              BigInt             @default(autoincrement())
+  encuentro_id                                                                       String             @db.Uuid
+  responsable_id                                                                     String             @db.Uuid
+  motivo                                                                             String
+  creada_en                                                                          DateTime           @db.Timestamptz(6)
+  inicio_anterior                                                                    DateTime           @db.Timestamptz(6)
+  termino_anterior                                                                   DateTime           @db.Timestamptz(6)
+  cierre_anterior                                                                    DateTime           @db.Timestamptz(6)
+  inicio_nuevo                                                                       DateTime           @db.Timestamptz(6)
+  termino_nuevo                                                                      DateTime           @db.Timestamptz(6)
+  cierre_nuevo                                                                       DateTime           @db.Timestamptz(6)
+  reserva_hasta                                                                      DateTime           @db.Timestamptz(6)
+  reserva_segundos                                                                   Int
+  aplicando                                                                          Boolean            @default(true)
+  reconfirmaciones_reconfirmaciones_reprogramacion_id_encuentro_idToreprogramaciones reconfirmaciones[] @relation("reconfirmaciones_reprogramacion_id_encuentro_idToreprogramaciones")
+  reconfirmaciones_reconfirmaciones_reprogramacion_idToreprogramaciones              reconfirmaciones[] @relation("reconfirmaciones_reprogramacion_idToreprogramaciones")
+  encuentros                                                                         encuentros         @relation(fields: [encuentro_id], references: [id], onUpdate: NoAction)
+  usuarios                                                                           usuarios           @relation(fields: [responsable_id], references: [id], onUpdate: NoAction)
+
+  @@unique([id, encuentro_id], map: "uq_reprogramacion_id_encuentro")
+  @@index([encuentro_id, orden(sort: Desc)], map: "reprogramaciones_encuentro_orden_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model sesiones {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id          String    @db.Uuid
+  token_hash          String    @unique
+  direccion_ip        String?   @db.Inet
+  user_agent          String?
+  creado_en           DateTime  @default(now()) @db.Timestamptz(6)
+  ultima_actividad_en DateTime  @default(now()) @db.Timestamptz(6)
+  expira_en           DateTime  @db.Timestamptz(6)
+  revocada_en         DateTime? @db.Timestamptz(6)
+  usuarios            usuarios  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sesion_usuario")
+
+  @@index([expira_en], map: "idx_sesiones_expiracion", where: raw("(revocada_en IS NULL)"))
+  @@index([usuario_id], map: "idx_sesiones_usuario")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model usuarios {
+  id                                                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombres                                            String             @db.VarChar(100)
+  apellidos                                          String             @db.VarChar(100)
+  nombre_publico                                     String             @db.VarChar(100)
+  email                                              String             @unique @db.VarChar(255)
+  password_hash                                      String
+  telefono                                           String?            @db.VarChar(20)
+  foto_perfil                                        String?
+  rol                                                String             @default("USUARIO") @db.VarChar(20)
+  activo                                             Boolean            @default(true)
+  email_verificado                                   Boolean            @default(false)
+  creado_en                                          DateTime           @default(now()) @db.Timestamptz(6)
+  actualizado_en                                     DateTime           @default(now()) @db.Timestamptz(6)
+  asistencias_asistencias_registrada_porTousuarios   asistencias[]      @relation("asistencias_registrada_porTousuarios")
+  asistencias_asistencias_resuelta_porTousuarios     asistencias[]      @relation("asistencias_resuelta_porTousuarios")
+  auditoria                                          auditoria[]
+  encuentros                                         encuentros[]
+  inscripciones_inscripciones_resuelta_porTousuarios inscripciones[]    @relation("inscripciones_resuelta_porTousuarios")
+  inscripciones_inscripciones_usuario_idTousuarios   inscripciones[]    @relation("inscripciones_usuario_idTousuarios")
+  reportes_reportes_denunciado_idTousuarios          reportes[]         @relation("reportes_denunciado_idTousuarios")
+  reportes_reportes_denunciante_idTousuarios         reportes[]         @relation("reportes_denunciante_idTousuarios")
+  reportes_reportes_moderador_idTousuarios           reportes[]         @relation("reportes_moderador_idTousuarios")
+  reprogramaciones                                   reprogramaciones[]
+  sesiones                                           sesiones[]
+}

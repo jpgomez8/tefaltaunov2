@@ -1,0 +1,1041 @@
+{
+  "nota": "Las referencias textuales complementan las dependencias declaradas y el SQLSTATE puede incluir errores heredados de tablas y funciones. La aplicación solo ejecuta la consulta C009.",
+  "funciones": [
+    {
+      "firma": "public.actualizar_fecha_modificacion()",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.actualizar_fecha_modificacion()",
+      "retorno": "trigger",
+      "proposito": "Actualiza la marca de modificación de las filas.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [],
+      "sqlstate_identificados": [],
+      "triggers_vinculados": [
+        "trg_actividades_actualizado",
+        "trg_asistencias_actualizado",
+        "trg_comunas_actualizado",
+        "trg_encuentros_actualizado",
+        "trg_inscripciones_actualizado",
+        "trg_lugares_actualizado",
+        "trg_reportes_actualizado",
+        "trg_usuarios_actualizado"
+      ],
+      "definicion": "CREATE OR REPLACE FUNCTION public.actualizar_fecha_modificacion()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nBEGIN\n    NEW.actualizado_en := NOW();\n\n    RETURN NEW;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.asignar_encuentro_reconfirmacion()",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.asignar_encuentro_reconfirmacion()",
+      "retorno": "trigger",
+      "proposito": "Deriva encuentro para la FK compuesta.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "reprogramaciones"
+      ],
+      "sqlstate_identificados": [
+        "23503"
+      ],
+      "triggers_vinculados": [
+        "trg_reconfirmaciones_asignar_encuentro"
+      ],
+      "definicion": "CREATE OR REPLACE FUNCTION public.asignar_encuentro_reconfirmacion()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nBEGIN\n    IF NEW.encuentro_id IS NULL THEN\n        SELECT r.encuentro_id INTO NEW.encuentro_id\n        FROM public.reprogramaciones r WHERE r.id = NEW.reprogramacion_id;\n        IF NOT FOUND THEN RAISE foreign_key_violation USING MESSAGE = 'La revisión no existe'; END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.auditar_revision_horario()",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.auditar_revision_horario()",
+      "retorno": "trigger",
+      "proposito": "Registra revisiones y respuestas, excluye motivo y estado técnico de aplicación.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "auditoria"
+      ],
+      "sqlstate_identificados": [],
+      "triggers_vinculados": [
+        "trg_reconfirmaciones_auditoria",
+        "trg_reprogramaciones_auditoria"
+      ],
+      "definicion": "CREATE OR REPLACE FUNCTION public.auditar_revision_horario()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nDECLARE\n    anteriores jsonb;\n    nuevos jsonb;\n    entidad uuid;\nBEGIN\n    IF TG_TABLE_NAME = 'reprogramaciones' THEN\n        IF TG_OP <> 'INSERT' THEN\n            anteriores := to_jsonb(OLD) - ARRAY['motivo','aplicando'];\n            entidad := OLD.id;\n        END IF;\n        IF TG_OP <> 'DELETE' THEN\n            nuevos := to_jsonb(NEW) - ARRAY['motivo','aplicando'];\n            entidad := NEW.id;\n        END IF;\n    ELSE\n        IF TG_OP <> 'INSERT' THEN\n            anteriores := to_jsonb(OLD);\n            entidad := OLD.reprogramacion_id;\n        END IF;\n        IF TG_OP <> 'DELETE' THEN\n            nuevos := to_jsonb(NEW);\n            entidad := NEW.reprogramacion_id;\n        END IF;\n    END IF;\n    IF TG_OP <> 'UPDATE' OR anteriores IS DISTINCT FROM nuevos THEN\n        INSERT INTO public.auditoria(entidad, entidad_id, accion, datos_anteriores, datos_nuevos)\n        VALUES (TG_TABLE_NAME, entidad, TG_OP, anteriores, nuevos);\n    END IF;\n    RETURN NULL;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.cancelar_encuentro(uuid,uuid,text)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.cancelar_encuentro(p_encuentro_id uuid, p_organizador_id uuid, p_motivo text)",
+      "retorno": "public.encuentros",
+      "proposito": "Bloquea el encuentro y cancela conforme a estado y fechas. Reintento al estar cancelado conserva el resultado.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "encuentros"
+      ],
+      "sqlstate_identificados": [
+        "P0001 (para RAISE EXCEPTION sin código)"
+      ],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.cancelar_encuentro(p_encuentro_id uuid, p_organizador_id uuid, p_motivo text)\n RETURNS public.encuentros\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nDECLARE\n    v_encuentro public.encuentros%ROWTYPE;\nBEGIN\n    SELECT *\n    INTO v_encuentro\n    FROM public.encuentros\n    WHERE id = p_encuentro_id\n    FOR UPDATE;\n\n    IF NOT FOUND THEN\n        RAISE EXCEPTION 'El encuentro no existe';\n    END IF;\n\n    IF v_encuentro.organizador_id\n       IS DISTINCT FROM p_organizador_id THEN\n        RAISE EXCEPTION 'Operacion no autorizada';\n    END IF;\n\n    IF v_encuentro.estado = 'CANCELADO' THEN\n        RETURN v_encuentro;\n    END IF;\n\n    IF v_encuentro.estado NOT IN ('BORRADOR', 'PUBLICADO')\n       OR v_encuentro.inicio_en <= clock_timestamp() THEN\n        RAISE EXCEPTION 'El encuentro no puede cancelarse';\n    END IF;\n\n    IF p_motivo IS NULL OR TRIM(p_motivo) = '' THEN\n        RAISE EXCEPTION 'Debe indicar un motivo';\n    END IF;\n\n    UPDATE public.encuentros\n    SET estado = 'CANCELADO',\n        motivo_cancelacion = p_motivo\n    WHERE id = p_encuentro_id\n    RETURNING * INTO v_encuentro;\n\n    RETURN v_encuentro;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.cancelar_inscripciones_encuentro()",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.cancelar_inscripciones_encuentro()",
+      "retorno": "trigger",
+      "proposito": "Cancela inscripciones activas y actualiza solicitudes de reconfirmación.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "inscripciones",
+        "reconfirmaciones",
+        "reprogramaciones"
+      ],
+      "sqlstate_identificados": [],
+      "triggers_vinculados": [
+        "trg_encuentros_cancelar_inscripciones"
+      ],
+      "definicion": "CREATE OR REPLACE FUNCTION public.cancelar_inscripciones_encuentro()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nBEGIN\n    IF NEW.estado = 'CANCELADO'\n       AND OLD.estado IS DISTINCT FROM NEW.estado THEN\n        UPDATE public.reconfirmaciones c SET respuesta = CASE WHEN r.reserva_hasta <= NEW.cancelado_en\n            THEN 'VENCIDA' ELSE 'CANCELADA' END,\n            respondida_en = least(r.reserva_hasta, NEW.cancelado_en)\n        FROM public.reprogramaciones r WHERE c.reprogramacion_id = r.id\n          AND r.encuentro_id = NEW.id AND c.respuesta = 'PENDIENTE';\n\n        UPDATE public.inscripciones\n        SET\n            estado = 'CANCELADA_PARTIDO',\n            cancelada_en = NOW(),\n            motivo_cancelacion = 'Encuentro cancelado'\n        WHERE encuentro_id = NEW.id\n          AND estado IN (\n              'PENDIENTE',\n              'CONFIRMADA'\n          );\n\n    END IF;\n\n    RETURN NEW;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.cerrar_convocatoria(uuid,uuid)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.cerrar_convocatoria(p_encuentro_id uuid, p_organizador_id uuid)",
+      "retorno": "public.encuentros",
+      "proposito": "Bloquea el encuentro y vence pendientes, con reintento idempotente.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "encuentros",
+        "inscripciones"
+      ],
+      "sqlstate_identificados": [
+        "P0001 (para RAISE EXCEPTION sin código)"
+      ],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.cerrar_convocatoria(p_encuentro_id uuid, p_organizador_id uuid)\n RETURNS public.encuentros\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nDECLARE\n    v_encuentro public.encuentros%ROWTYPE;\n    v_fecha TIMESTAMPTZ;\nBEGIN\n    SELECT *\n    INTO v_encuentro\n    FROM public.encuentros\n    WHERE id = p_encuentro_id\n    FOR UPDATE;\n\n    IF NOT FOUND THEN\n        RAISE EXCEPTION 'El encuentro no existe';\n    END IF;\n\n    IF v_encuentro.organizador_id\n       IS DISTINCT FROM p_organizador_id THEN\n        RAISE EXCEPTION 'Operacion no autorizada';\n    END IF;\n\n    IF v_encuentro.cierre_manual_en IS NOT NULL THEN\n        RETURN v_encuentro;\n    END IF;\n\n    v_fecha := clock_timestamp();\n\n    IF v_encuentro.estado <> 'PUBLICADO'\n       OR v_encuentro.inicio_en <= v_fecha\n       OR v_encuentro.cierre_postulaciones_en <= v_fecha THEN\n        RAISE EXCEPTION 'La convocatoria no esta abierta';\n    END IF;\n\n    UPDATE public.encuentros\n    SET cierre_manual_en = v_fecha\n    WHERE id = p_encuentro_id\n    RETURNING * INTO v_encuentro;\n\n    UPDATE public.inscripciones\n    SET estado = 'VENCIDA'\n    WHERE encuentro_id = p_encuentro_id\n      AND estado = 'PENDIENTE';\n\n    RETURN v_encuentro;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.confirmacion_vigente(uuid,timestamp with time zone,boolean)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.confirmacion_vigente(p_inscripcion uuid, p_instante timestamp with time zone, p_asistencia boolean)",
+      "retorno": "boolean",
+      "proposito": "Evalúa la revisión y respuesta más reciente de la inscripción.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner",
+        "salepichanga_consulta_cupos=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "reconfirmaciones",
+        "reprogramaciones"
+      ],
+      "sqlstate_identificados": [],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.confirmacion_vigente(p_inscripcion uuid, p_instante timestamp with time zone, p_asistencia boolean)\n RETURNS boolean\n LANGUAGE sql\n STABLE\n SET search_path TO 'pg_catalog'\nAS $function$\n    SELECT coalesce((\n        SELECT c.respuesta = 'ACEPTADA'\n               OR (NOT p_asistencia AND c.respuesta = 'PENDIENTE' AND p_instante < r.reserva_hasta)\n        FROM public.reconfirmaciones c JOIN public.reprogramaciones r ON r.id = c.reprogramacion_id\n        WHERE c.inscripcion_id = p_inscripcion\n        ORDER BY r.orden DESC LIMIT 1\n    ), true);\n$function$\n"
+    },
+    {
+      "firma": "public.confirmar_inscripcion(uuid,uuid)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.confirmar_inscripcion(p_inscripcion_id uuid, p_organizador_id uuid)",
+      "retorno": "public.inscripciones",
+      "proposito": "Bloquea encuentro antes de inscripción. Valida organizador, ventana y cupos.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "encuentros",
+        "inscripciones",
+        "obtener_cupos_disponibles"
+      ],
+      "sqlstate_identificados": [
+        "P0001 (para RAISE EXCEPTION sin código)"
+      ],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.confirmar_inscripcion(p_inscripcion_id uuid, p_organizador_id uuid)\n RETURNS public.inscripciones\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nDECLARE\n    v_encuentro_id UUID;\n    v_encuentro public.encuentros%ROWTYPE;\n    v_inscripcion public.inscripciones%ROWTYPE;\nBEGIN\n    SELECT encuentro_id\n    INTO v_encuentro_id\n    FROM public.inscripciones\n    WHERE id = p_inscripcion_id;\n\n    IF NOT FOUND THEN\n        RAISE EXCEPTION 'La inscripcion no existe';\n    END IF;\n\n    -- Bloquear primero el encuentro.\n    SELECT *\n    INTO v_encuentro\n    FROM public.encuentros\n    WHERE id = v_encuentro_id\n    FOR UPDATE;\n\n    IF NOT FOUND THEN\n        RAISE EXCEPTION 'El encuentro no existe';\n    END IF;\n\n    IF v_encuentro.organizador_id\n       IS DISTINCT FROM p_organizador_id THEN\n        RAISE EXCEPTION\n            'No autorizado para confirmar jugadores';\n    END IF;\n\n    -- Bloquear posteriormente la inscripcion.\n    SELECT *\n    INTO v_inscripcion\n    FROM public.inscripciones\n    WHERE id = p_inscripcion_id\n    FOR UPDATE;\n\n    IF NOT FOUND THEN\n        RAISE EXCEPTION 'La inscripcion no existe';\n    END IF;\n\n    -- Permitir reintentos sin duplicar confirmaciones.\n    IF v_inscripcion.estado = 'CONFIRMADA' THEN\n        RETURN v_inscripcion;\n    END IF;\n\n    IF v_inscripcion.estado <> 'PENDIENTE' THEN\n        RAISE EXCEPTION\n            'La inscripcion no se encuentra pendiente';\n    END IF;\n\n    IF v_encuentro.estado <> 'PUBLICADO'\n       OR v_encuentro.cierre_manual_en IS NOT NULL\n       OR v_encuentro.inicio_en <= clock_timestamp()\n       OR v_encuentro.cierre_postulaciones_en\n          <= clock_timestamp() THEN\n\n        RAISE EXCEPTION\n            'La convocatoria se encuentra cerrada';\n    END IF;\n\n    IF public.obtener_cupos_disponibles(\n        v_encuentro_id\n    ) <= 0 THEN\n        RAISE EXCEPTION\n            'No existen cupos disponibles';\n    END IF;\n\n    UPDATE public.inscripciones\n    SET estado = 'CONFIRMADA',\n        resuelta_por = p_organizador_id\n    WHERE id = p_inscripcion_id\n    RETURNING * INTO v_inscripcion;\n\n    RETURN v_inscripcion;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.consultar_cupos_publicados(uuid)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.consultar_cupos_publicados(p_encuentro uuid)",
+      "retorno": "integer",
+      "proposito": "Única consulta ejecutable por app. NULL para no publicado o inexistente. Sin datos privados.",
+      "propietario": "salepichanga_consulta_cupos",
+      "security_definer": true,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": true,
+      "acl": [
+        "salepichanga_consulta_cupos=X/salepichanga_consulta_cupos",
+        "comunidad_deportiva_app=X/salepichanga_consulta_cupos"
+      ],
+      "referencias_textuales": [
+        "encuentros",
+        "obtener_cupos_efectivos"
+      ],
+      "sqlstate_identificados": [],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.consultar_cupos_publicados(p_encuentro uuid)\n RETURNS integer\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\n    SELECT public.obtener_cupos_efectivos(e.id)\n    FROM public.encuentros e WHERE e.id = p_encuentro AND e.estado = 'PUBLICADO';\n$function$\n"
+    },
+    {
+      "firma": "public.dar_baja_inscripcion(uuid,uuid)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.dar_baja_inscripcion(p_inscripcion_id uuid, p_usuario_id uuid)",
+      "retorno": "public.inscripciones",
+      "proposito": "Bloquea encuentro antes de inscripción; conserva trazabilidad de la baja.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "encuentros",
+        "inscripciones"
+      ],
+      "sqlstate_identificados": [
+        "P0001 (para RAISE EXCEPTION sin código)"
+      ],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.dar_baja_inscripcion(p_inscripcion_id uuid, p_usuario_id uuid)\n RETURNS public.inscripciones\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nDECLARE\n    v_encuentro_id UUID;\n    v_encuentro public.encuentros%ROWTYPE;\n    v_inscripcion public.inscripciones%ROWTYPE;\nBEGIN\n    SELECT encuentro_id\n    INTO v_encuentro_id\n    FROM public.inscripciones\n    WHERE id = p_inscripcion_id;\n\n    IF NOT FOUND THEN\n        RAISE EXCEPTION 'La inscripcion no existe';\n    END IF;\n\n    SELECT *\n    INTO v_encuentro\n    FROM public.encuentros\n    WHERE id = v_encuentro_id\n    FOR UPDATE;\n\n    IF NOT FOUND THEN\n        RAISE EXCEPTION 'El encuentro no existe';\n    END IF;\n\n    SELECT *\n    INTO v_inscripcion\n    FROM public.inscripciones\n    WHERE id = p_inscripcion_id\n    FOR UPDATE;\n\n    IF NOT FOUND THEN\n        RAISE EXCEPTION 'La inscripcion no existe';\n    END IF;\n\n    IF v_inscripcion.usuario_id\n       IS DISTINCT FROM p_usuario_id THEN\n        RAISE EXCEPTION 'Operacion no autorizada';\n    END IF;\n\n    IF v_inscripcion.estado = 'BAJA_JUGADOR' THEN\n        RETURN v_inscripcion;\n    END IF;\n\n    IF v_inscripcion.estado <> 'CONFIRMADA' THEN\n        RAISE EXCEPTION 'La inscripcion no esta confirmada';\n    END IF;\n\n    IF v_encuentro.estado <> 'PUBLICADO'\n       OR v_encuentro.inicio_en <= clock_timestamp() THEN\n        RAISE EXCEPTION 'No se permite cancelar la participacion';\n    END IF;\n\n    UPDATE public.inscripciones\n    SET estado = 'BAJA_JUGADOR'\n    WHERE id = p_inscripcion_id\n    RETURNING * INTO v_inscripcion;\n\n    RETURN v_inscripcion;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.finalizar_encuentro(uuid,uuid)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.finalizar_encuentro(p_encuentro_id uuid, p_organizador_id uuid)",
+      "retorno": "public.encuentros",
+      "proposito": "Finaliza a partir del término y conserva resultado en reintento.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "encuentros"
+      ],
+      "sqlstate_identificados": [
+        "23514",
+        "P0001 (para RAISE EXCEPTION sin código)"
+      ],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.finalizar_encuentro(p_encuentro_id uuid, p_organizador_id uuid)\n RETURNS public.encuentros\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nDECLARE\n    encuentro public.encuentros%ROWTYPE;\nBEGIN\n    SELECT * INTO encuentro FROM public.encuentros\n    WHERE id = p_encuentro_id FOR UPDATE;\n    IF NOT FOUND THEN RAISE EXCEPTION 'El encuentro no existe'; END IF;\n    IF encuentro.organizador_id IS DISTINCT FROM p_organizador_id THEN\n        RAISE EXCEPTION 'Operacion no autorizada';\n    END IF;\n    IF encuentro.estado = 'FINALIZADO' THEN RETURN encuentro; END IF;\n    IF encuentro.estado <> 'PUBLICADO' THEN\n        RAISE EXCEPTION 'Transición de encuentro no permitida' USING ERRCODE = '23514';\n    END IF;\n    UPDATE public.encuentros SET estado = 'FINALIZADO'\n    WHERE id = p_encuentro_id RETURNING * INTO STRICT encuentro;\n    RETURN encuentro;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.obtener_cupos_disponibles(uuid)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.obtener_cupos_disponibles(p_encuentro_id uuid)",
+      "retorno": "integer",
+      "proposito": "Saldo físico de un encuentro existente; NULL para inexistente.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner",
+        "salepichanga_consulta_cupos=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "confirmacion_vigente",
+        "encuentros",
+        "inscripciones"
+      ],
+      "sqlstate_identificados": [],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.obtener_cupos_disponibles(p_encuentro_id uuid)\n RETURNS integer\n LANGUAGE sql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\n    WITH instante AS MATERIALIZED (SELECT clock_timestamp() AS ahora)\n    SELECT GREATEST(\n        e.vacantes_ofertadas - (\n            SELECT COUNT(*)::INTEGER\n            FROM public.inscripciones i\n            WHERE i.encuentro_id = e.id\n              AND i.estado = 'CONFIRMADA'\n              AND public.confirmacion_vigente(i.id, instante.ahora, false)\n        ),\n        0\n    )\n    FROM public.encuentros e CROSS JOIN instante\n    WHERE e.id = p_encuentro_id;\n$function$\n"
+    },
+    {
+      "firma": "public.obtener_cupos_efectivos(uuid)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.obtener_cupos_efectivos(p_encuentro_id uuid)",
+      "retorno": "integer",
+      "proposito": "Saldo de postulaciones condicionado a convocatoria y reservas.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner",
+        "salepichanga_consulta_cupos=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "encuentros",
+        "obtener_cupos_disponibles",
+        "reconfirmaciones_pendientes"
+      ],
+      "sqlstate_identificados": [],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.obtener_cupos_efectivos(p_encuentro_id uuid)\n RETURNS integer\n LANGUAGE sql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\n    WITH instante AS MATERIALIZED (SELECT clock_timestamp() AS ahora)\n    SELECT CASE\n        WHEN e.estado = 'PUBLICADO'\n         AND e.inicio_en > instante.ahora\n         AND e.cierre_postulaciones_en > instante.ahora\n         AND e.cierre_manual_en IS NULL\n         AND NOT public.reconfirmaciones_pendientes(e.id, instante.ahora)\n        THEN public.obtener_cupos_disponibles(e.id)\n        ELSE 0\n    END\n    FROM public.encuentros e CROSS JOIN instante\n    WHERE e.id = p_encuentro_id;\n$function$\n"
+    },
+    {
+      "firma": "public.publicar_encuentro(uuid,uuid)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.publicar_encuentro(p_encuentro_id uuid, p_organizador_id uuid)",
+      "retorno": "public.encuentros",
+      "proposito": "Publica antes del cierre e inicio; reintento con estado publicado.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "encuentros"
+      ],
+      "sqlstate_identificados": [
+        "23514",
+        "P0001 (para RAISE EXCEPTION sin código)"
+      ],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.publicar_encuentro(p_encuentro_id uuid, p_organizador_id uuid)\n RETURNS public.encuentros\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nDECLARE\n    encuentro public.encuentros%ROWTYPE;\nBEGIN\n    SELECT * INTO encuentro FROM public.encuentros\n    WHERE id = p_encuentro_id FOR UPDATE;\n    IF NOT FOUND THEN RAISE EXCEPTION 'El encuentro no existe'; END IF;\n    IF encuentro.organizador_id IS DISTINCT FROM p_organizador_id THEN\n        RAISE EXCEPTION 'Operacion no autorizada';\n    END IF;\n    IF encuentro.estado = 'PUBLICADO' THEN RETURN encuentro; END IF;\n    IF encuentro.estado <> 'BORRADOR' THEN\n        RAISE EXCEPTION 'Transición de encuentro no permitida' USING ERRCODE = '23514';\n    END IF;\n    UPDATE public.encuentros SET estado = 'PUBLICADO'\n    WHERE id = p_encuentro_id RETURNING * INTO STRICT encuentro;\n    RETURN encuentro;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.rechazar_escritura_repeatable_read()",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.rechazar_escritura_repeatable_read()",
+      "retorno": "trigger",
+      "proposito": "Rechaza escrituras en cinco tablas críticas bajo REPEATABLE READ.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [],
+      "sqlstate_identificados": [
+        "0A000",
+        "P0001 (para RAISE EXCEPTION sin código)"
+      ],
+      "triggers_vinculados": [
+        "trg_asistencias_aislamiento_escritura",
+        "trg_encuentros_aislamiento_escritura",
+        "trg_inscripciones_aislamiento_escritura",
+        "trg_reconfirmaciones_aislamiento_escritura",
+        "trg_reprogramaciones_aislamiento_escritura"
+      ],
+      "definicion": "CREATE OR REPLACE FUNCTION public.rechazar_escritura_repeatable_read()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nBEGIN\n    IF current_setting('transaction_isolation')='repeatable read' THEN\n        RAISE EXCEPTION 'Aislamiento no admitido para escrituras de encuentros'\n            USING ERRCODE='0A000', HINT='Inicie una nueva transacción READ COMMITTED.';\n    END IF;\n    RETURN NULL;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.reconfirmaciones_pendientes(uuid,timestamp with time zone)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.reconfirmaciones_pendientes(p_encuentro uuid, p_instante timestamp with time zone)",
+      "retorno": "boolean",
+      "proposito": "Detecta reconfirmaciones pendientes con reserva vigente.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner",
+        "salepichanga_consulta_cupos=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "inscripciones",
+        "reconfirmaciones",
+        "reprogramaciones"
+      ],
+      "sqlstate_identificados": [],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.reconfirmaciones_pendientes(p_encuentro uuid, p_instante timestamp with time zone)\n RETURNS boolean\n LANGUAGE sql\n STABLE\n SET search_path TO 'pg_catalog'\nAS $function$\n    SELECT EXISTS (\n        SELECT FROM public.reconfirmaciones c JOIN public.reprogramaciones r ON r.id = c.reprogramacion_id\n        JOIN public.inscripciones i ON i.id = c.inscripcion_id\n        WHERE r.encuentro_id = p_encuentro AND c.respuesta = 'PENDIENTE'\n          AND i.estado = 'CONFIRMADA' AND p_instante < r.reserva_hasta\n    );\n$function$\n"
+    },
+    {
+      "firma": "public.registrar_auditoria()",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.registrar_auditoria()",
+      "retorno": "trigger",
+      "proposito": "Registra INSERT, UPDATE y DELETE; excluye campos sensibles según el cuerpo.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "auditoria"
+      ],
+      "sqlstate_identificados": [],
+      "triggers_vinculados": [
+        "trg_asistencias_auditoria",
+        "trg_encuentros_auditoria",
+        "trg_inscripciones_auditoria",
+        "trg_reportes_auditoria"
+      ],
+      "definicion": "CREATE OR REPLACE FUNCTION public.registrar_auditoria()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nDECLARE\n    v_anteriores JSONB;\n    v_nuevos JSONB;\n    v_entidad_id UUID;\n\n    v_campos_excluidos TEXT[] := ARRAY[\n        'password_hash',\n        'token_hash',\n        'email',\n        'telefono',\n        'direccion_ip',\n        'user_agent',\n        'instrucciones_privadas',\n        'descripcion',\n        'observaciones',\n        'mensaje',\n        'motivo_revision',\n        'motivo_resolucion',\n        'motivo_cancelacion',\n        'resolucion'\n    ];\nBEGIN\n    IF TG_OP = 'INSERT' THEN\n\n        v_entidad_id := NEW.id;\n        v_nuevos := to_jsonb(NEW) - v_campos_excluidos;\n\n    ELSIF TG_OP = 'UPDATE' THEN\n\n        v_entidad_id := NEW.id;\n        v_anteriores := to_jsonb(OLD) - v_campos_excluidos;\n        v_nuevos := to_jsonb(NEW) - v_campos_excluidos;\n\n    ELSIF TG_OP = 'DELETE' THEN\n\n        v_entidad_id := OLD.id;\n        v_anteriores := to_jsonb(OLD) - v_campos_excluidos;\n\n    END IF;\n\n    INSERT INTO public.auditoria (\n        entidad,\n        entidad_id,\n        accion,\n        datos_anteriores,\n        datos_nuevos,\n        creado_en\n    )\n    VALUES (\n        TG_TABLE_NAME,\n        v_entidad_id,\n        TG_OP,\n        v_anteriores,\n        v_nuevos,\n        NOW()\n    );\n\n    IF TG_OP = 'DELETE' THEN\n        RETURN OLD;\n    END IF;\n\n    RETURN NEW;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.registrar_contexto_tecnico()",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.registrar_contexto_tecnico()",
+      "retorno": "trigger",
+      "proposito": "Registra session_user y current_user; no atribuye usuario final.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [],
+      "sqlstate_identificados": [],
+      "triggers_vinculados": [
+        "trg_auditoria_contexto_tecnico"
+      ],
+      "definicion": "CREATE OR REPLACE FUNCTION public.registrar_contexto_tecnico()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nBEGIN\n    NEW.rol_conexion := session_user;\n    NEW.rol_ejecucion := current_user;\n    RETURN NEW;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.reprogramar_encuentro(uuid,uuid,uuid,text,timestamp with time zone,timestamp with time zone,timestamp with time zone,integer)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.reprogramar_encuentro(p_solicitud uuid, p_encuentro uuid, p_responsable uuid, p_motivo text, p_inicio timestamp with time zone, p_termino timestamp with time zone, p_cierre timestamp with time zone, p_reserva_segundos integer DEFAULT 86400)",
+      "retorno": "uuid",
+      "proposito": "Bloquea encuentro. Crea revisión y solicitudes con clave idempotente y plazo de reserva.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "asistencias",
+        "confirmacion_vigente",
+        "encuentros",
+        "inscripciones",
+        "reconfirmaciones",
+        "reprogramaciones"
+      ],
+      "sqlstate_identificados": [
+        "22023",
+        "23514",
+        "P0001 (para RAISE EXCEPTION sin código)"
+      ],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.reprogramar_encuentro(p_solicitud uuid, p_encuentro uuid, p_responsable uuid, p_motivo text, p_inicio timestamp with time zone, p_termino timestamp with time zone, p_cierre timestamp with time zone, p_reserva_segundos integer DEFAULT 86400)\n RETURNS uuid\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE\n    e public.encuentros%ROWTYPE;\n    anterior public.reprogramaciones%ROWTYPE;\n    instante timestamptz;\n    limite timestamptz;\nBEGIN\n    SELECT * INTO e FROM public.encuentros WHERE id = p_encuentro FOR UPDATE;\n    IF NOT FOUND THEN RAISE EXCEPTION 'El encuentro no existe'; END IF;\n    IF e.organizador_id IS DISTINCT FROM p_responsable THEN\n        RAISE EXCEPTION 'Operacion no autorizada';\n    END IF;\n    IF p_solicitud IS NULL OR p_motivo IS NULL OR btrim(p_motivo) = ''\n       OR p_inicio IS NULL OR p_termino IS NULL OR p_cierre IS NULL\n       OR p_reserva_segundos IS NULL OR p_reserva_segundos NOT BETWEEN 1 AND 86400 THEN\n        RAISE EXCEPTION 'Argumentos de reprogramación inválidos' USING ERRCODE = '22023';\n    END IF;\n    SELECT * INTO anterior FROM public.reprogramaciones WHERE id = p_solicitud;\n    IF FOUND THEN\n        IF ROW(anterior.encuentro_id, anterior.responsable_id, anterior.motivo,\n               anterior.inicio_nuevo, anterior.termino_nuevo, anterior.cierre_nuevo, anterior.reserva_segundos)\n           IS DISTINCT FROM ROW(p_encuentro, p_responsable, p_motivo, p_inicio, p_termino, p_cierre, p_reserva_segundos) THEN\n            RAISE EXCEPTION 'La solicitud ya se usó con argumentos diferentes' USING ERRCODE = '22023';\n        END IF;\n        RETURN anterior.id;\n    END IF;\n\n    instante := clock_timestamp();\n    IF e.estado <> 'PUBLICADO' OR e.inicio_en <= instante OR p_cierre <= instante\n       OR p_inicio <= instante OR p_termino <= p_inicio OR p_cierre > p_inicio\n       OR ROW(e.inicio_en, e.termino_en, e.cierre_postulaciones_en) =\n          ROW(p_inicio, p_termino, p_cierre)\n       OR EXISTS (\n          SELECT FROM public.asistencias a JOIN public.inscripciones i ON i.id = a.inscripcion_id\n          WHERE i.encuentro_id = e.id\n       ) THEN\n        RAISE EXCEPTION 'Horario o estado incompatible con reprogramación' USING ERRCODE = '23514';\n    END IF;\n    limite := least(instante + make_interval(secs => p_reserva_segundos), p_cierre, p_inicio);\n\n    INSERT INTO public.reprogramaciones (\n        id, encuentro_id, responsable_id, motivo, creada_en, inicio_anterior, termino_anterior,\n        cierre_anterior, inicio_nuevo, termino_nuevo, cierre_nuevo, reserva_hasta, reserva_segundos\n    ) VALUES (p_solicitud, e.id, p_responsable, p_motivo, instante, e.inicio_en, e.termino_en,\n              e.cierre_postulaciones_en, p_inicio, p_termino, p_cierre, limite, p_reserva_segundos);\n\n    -- Seleccionar primero las confirmaciones vigentes en la revisión previa.\n    INSERT INTO public.reconfirmaciones (reprogramacion_id, inscripcion_id)\n    SELECT p_solicitud, i.id FROM public.inscripciones i\n    WHERE i.encuentro_id = e.id AND i.estado = 'CONFIRMADA'\n      AND public.confirmacion_vigente(i.id, instante, false);\n\n    UPDATE public.reconfirmaciones c SET respuesta =\n        CASE WHEN instante >= r.reserva_hasta THEN 'VENCIDA' ELSE 'SUSTITUIDA' END,\n        respondida_en = CASE WHEN instante >= r.reserva_hasta THEN r.reserva_hasta ELSE instante END\n    FROM public.reprogramaciones r WHERE r.id = c.reprogramacion_id\n      AND r.encuentro_id = e.id AND r.id <> p_solicitud AND c.respuesta = 'PENDIENTE';\n\n    UPDATE public.encuentros SET inicio_en = p_inicio, termino_en = p_termino,\n           cierre_postulaciones_en = p_cierre WHERE id = e.id;\n    UPDATE public.reprogramaciones SET aplicando = false WHERE id = p_solicitud;\n    RETURN p_solicitud;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.responder_reconfirmacion(uuid,uuid,uuid,boolean)",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.responder_reconfirmacion(p_revision uuid, p_inscripcion uuid, p_jugador uuid, p_aceptar boolean)",
+      "retorno": "text",
+      "proposito": "Bloquea encuentro; aplica respuesta vigente y conserva el resultado de una respuesta terminal.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "encuentros",
+        "inscripciones",
+        "reconfirmaciones",
+        "reprogramaciones"
+      ],
+      "sqlstate_identificados": [
+        "22023",
+        "23514",
+        "P0001 (para RAISE EXCEPTION sin código)"
+      ],
+      "triggers_vinculados": [],
+      "definicion": "CREATE OR REPLACE FUNCTION public.responder_reconfirmacion(p_revision uuid, p_inscripcion uuid, p_jugador uuid, p_aceptar boolean)\n RETURNS text\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE\n    e public.encuentros%ROWTYPE;\n    revision public.reprogramaciones%ROWTYPE;\n    resultado text;\n    instante timestamptz;\nBEGIN\n    IF p_aceptar IS NULL THEN RAISE EXCEPTION 'Respuesta requerida' USING ERRCODE = '22023'; END IF;\n    SELECT * INTO revision FROM public.reprogramaciones WHERE id = p_revision;\n    IF NOT FOUND THEN RAISE EXCEPTION 'La revisión no existe'; END IF;\n    SELECT * INTO e FROM public.encuentros WHERE id = revision.encuentro_id FOR UPDATE;\n    SELECT c.respuesta INTO resultado FROM public.reconfirmaciones c\n    JOIN public.inscripciones i ON i.id = c.inscripcion_id\n    WHERE c.reprogramacion_id = p_revision AND c.inscripcion_id = p_inscripcion\n      AND i.usuario_id = p_jugador AND i.encuentro_id = e.id AND i.estado = 'CONFIRMADA';\n    IF NOT FOUND THEN RAISE EXCEPTION 'Reconfirmación no disponible'; END IF;\n    IF resultado <> 'PENDIENTE' THEN RETURN resultado; END IF;\n    instante := clock_timestamp();\n    IF instante >= revision.reserva_hasta THEN\n        resultado := 'VENCIDA';\n    ELSIF e.estado <> 'PUBLICADO' OR instante >= e.inicio_en THEN\n        RAISE EXCEPTION 'El encuentro no admite respuestas' USING ERRCODE = '23514';\n    ELSE\n        resultado := CASE WHEN p_aceptar THEN 'ACEPTADA' ELSE 'RECHAZADA' END;\n    END IF;\n    UPDATE public.reconfirmaciones SET respuesta = resultado,\n        respondida_en = CASE WHEN resultado = 'VENCIDA' THEN revision.reserva_hasta ELSE instante END\n    WHERE reprogramacion_id = p_revision AND inscripcion_id = p_inscripcion;\n    RETURN resultado;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.validar_asistencia()",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.validar_asistencia()",
+      "retorno": "trigger",
+      "proposito": "Bloquea encuentro. Exige finalización e inscripción confirmada vigente.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "confirmacion_vigente",
+        "encuentros",
+        "inscripciones"
+      ],
+      "sqlstate_identificados": [
+        "23514",
+        "P0001 (para RAISE EXCEPTION sin código)"
+      ],
+      "triggers_vinculados": [
+        "trg_asistencias_validar"
+      ],
+      "definicion": "CREATE OR REPLACE FUNCTION public.validar_asistencia()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nDECLARE\n    v_inscripcion RECORD;\nBEGIN\n    IF TG_OP = 'UPDATE' AND NEW.inscripcion_id IS DISTINCT FROM OLD.inscripcion_id THEN\n        RAISE EXCEPTION 'No se puede reasignar una asistencia' USING ERRCODE = '23514';\n    END IF;\n    SELECT\n        i.estado AS estado_inscripcion,\n        i.confirmada_en,\n        i.cancelada_en,\n        e.estado AS estado_encuentro,\n        e.inicio_en,\n        e.termino_en\n    INTO v_inscripcion\n    FROM public.inscripciones i\n    INNER JOIN public.encuentros e\n        ON e.id = i.encuentro_id\n    WHERE i.id = NEW.inscripcion_id\n    FOR UPDATE OF e;\n\n    IF NOT FOUND THEN\n        RAISE EXCEPTION\n            'La inscripcion no existe';\n    END IF;\n\n    IF v_inscripcion.estado_encuentro <> 'FINALIZADO' THEN\n        RAISE EXCEPTION\n            'El encuentro no permite registrar asistencia';\n    END IF;\n\n    IF v_inscripcion.estado_inscripcion <> 'CONFIRMADA'\n       OR v_inscripcion.confirmada_en IS NULL\n       OR v_inscripcion.confirmada_en > v_inscripcion.inicio_en\n       OR v_inscripcion.cancelada_en IS NOT NULL\n       OR NOT public.confirmacion_vigente(NEW.inscripcion_id, clock_timestamp(), true) THEN\n        RAISE EXCEPTION\n            'El jugador no posee una confirmacion valida';\n    END IF;\n\n    IF v_inscripcion.termino_en > clock_timestamp() THEN\n        RAISE EXCEPTION\n            'El encuentro aun no ha terminado';\n    END IF;\n\n    RETURN NEW;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.validar_capacidad_encuentro()",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.validar_capacidad_encuentro()",
+      "retorno": "trigger",
+      "proposito": "Valida capacidad y vacantes frente a confirmaciones vigentes.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "confirmacion_vigente",
+        "inscripciones"
+      ],
+      "sqlstate_identificados": [
+        "P0001 (para RAISE EXCEPTION sin código)"
+      ],
+      "triggers_vinculados": [
+        "trg_encuentros_validar_capacidad"
+      ],
+      "definicion": "CREATE OR REPLACE FUNCTION public.validar_capacidad_encuentro()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nDECLARE\n    v_confirmados INTEGER;\nBEGIN\n    IF NEW.max_participantes <= 0 THEN\n        RAISE EXCEPTION\n            'La capacidad debe ser mayor que cero';\n    END IF;\n\n    IF NEW.vacantes_ofertadas <= 0\n       OR NEW.vacantes_ofertadas > NEW.max_participantes THEN\n        RAISE EXCEPTION\n            'Cantidad de vacantes invalida';\n    END IF;\n\n    IF TG_OP = 'UPDATE' THEN\n        SELECT COUNT(*)::INTEGER\n        INTO v_confirmados\n        FROM public.inscripciones\n        WHERE encuentro_id = OLD.id\n          AND estado = 'CONFIRMADA'\n          AND public.confirmacion_vigente(id, clock_timestamp(), false);\n\n        IF NEW.vacantes_ofertadas < v_confirmados THEN\n            RAISE EXCEPTION\n                'Las vacantes no pueden ser inferiores a los jugadores confirmados';\n        END IF;\n    END IF;\n\n    RETURN NEW;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.validar_ciclo_encuentro()",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.validar_ciclo_encuentro()",
+      "retorno": "trigger",
+      "proposito": "Protege transiciones, fechas y horario con confirmaciones.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "inscripciones",
+        "reprogramaciones"
+      ],
+      "sqlstate_identificados": [
+        "23514",
+        "P0001 (para RAISE EXCEPTION sin código)"
+      ],
+      "triggers_vinculados": [
+        "trg_encuentros_ciclo"
+      ],
+      "definicion": "CREATE OR REPLACE FUNCTION public.validar_ciclo_encuentro()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nDECLARE\n    instante timestamptz := clock_timestamp();\nBEGIN\n    IF TG_OP = 'INSERT' THEN\n        IF NEW.estado <> 'BORRADOR' OR NEW.publicado_en IS NOT NULL\n           OR NEW.cancelado_en IS NOT NULL OR NEW.motivo_cancelacion IS NOT NULL\n           OR NEW.cierre_manual_en IS NOT NULL THEN\n            RAISE EXCEPTION 'El encuentro debe comenzar como borrador sin marcas de ciclo'\n                USING ERRCODE = '23514';\n        END IF;\n        RETURN NEW;\n    END IF;\n\n    IF OLD.estado IN ('FINALIZADO', 'CANCELADO') THEN\n        IF (to_jsonb(NEW) - 'actualizado_en') IS DISTINCT FROM (to_jsonb(OLD) - 'actualizado_en') THEN\n            RAISE EXCEPTION 'Un encuentro terminal no admite modificaciones ordinarias'\n                USING ERRCODE = '23514';\n        END IF;\n        RETURN NEW;\n    END IF;\n    IF ROW(NEW.inicio_en, NEW.termino_en, NEW.cierre_postulaciones_en, NEW.zona_horaria)\n       IS DISTINCT FROM ROW(OLD.inicio_en, OLD.termino_en, OLD.cierre_postulaciones_en, OLD.zona_horaria)\n       AND EXISTS (SELECT FROM public.inscripciones\n                   WHERE encuentro_id = OLD.id AND confirmada_en IS NOT NULL)\n       AND NOT EXISTS (\n           SELECT FROM public.reprogramaciones r\n           WHERE r.encuentro_id = OLD.id AND r.aplicando AND OLD.estado = 'PUBLICADO'\n             AND NEW.estado = OLD.estado AND NEW.zona_horaria = OLD.zona_horaria\n             AND ROW(r.inicio_anterior, r.termino_anterior, r.cierre_anterior) =\n                 ROW(OLD.inicio_en, OLD.termino_en, OLD.cierre_postulaciones_en)\n             AND ROW(r.inicio_nuevo, r.termino_nuevo, r.cierre_nuevo) =\n                 ROW(NEW.inicio_en, NEW.termino_en, NEW.cierre_postulaciones_en)\n       ) THEN\n        RAISE EXCEPTION 'El cambio de horario requiere una reprogramación explícita'\n            USING ERRCODE = '23514';\n    END IF;\n\n    IF NEW.cierre_manual_en IS DISTINCT FROM OLD.cierre_manual_en AND\n       (OLD.cierre_manual_en IS NOT NULL OR NEW.cierre_manual_en IS NULL\n        OR OLD.estado <> 'PUBLICADO' OR NEW.estado <> 'PUBLICADO'\n        OR NEW.cierre_manual_en < OLD.publicado_en\n        OR NEW.cierre_manual_en >= least(NEW.inicio_en, NEW.cierre_postulaciones_en)\n        OR NEW.cierre_manual_en > instante) THEN\n        RAISE EXCEPTION 'Fecha de cierre manual incompatible' USING ERRCODE = '23514';\n    END IF;\n\n    IF NEW.estado = OLD.estado THEN\n        IF ROW(NEW.publicado_en, NEW.cancelado_en, NEW.motivo_cancelacion)\n           IS DISTINCT FROM ROW(OLD.publicado_en, OLD.cancelado_en, OLD.motivo_cancelacion) THEN\n            RAISE EXCEPTION 'Las marcas del ciclo solo cambian con la transición'\n                USING ERRCODE = '23514';\n        END IF;\n    ELSIF OLD.estado = 'BORRADOR' AND NEW.estado = 'PUBLICADO' THEN\n        IF instante >= least(NEW.inicio_en, NEW.cierre_postulaciones_en) THEN\n            RAISE EXCEPTION 'La convocatoria ya venció' USING ERRCODE = '23514';\n        END IF;\n        NEW.publicado_en := instante;\n        NEW.cancelado_en := OLD.cancelado_en;\n        NEW.motivo_cancelacion := OLD.motivo_cancelacion;\n    ELSIF OLD.estado = 'PUBLICADO' AND NEW.estado = 'FINALIZADO' THEN\n        IF instante < NEW.termino_en THEN\n            RAISE EXCEPTION 'El encuentro aún no ha terminado' USING ERRCODE = '23514';\n        END IF;\n        NEW.publicado_en := OLD.publicado_en;\n        NEW.cancelado_en := OLD.cancelado_en;\n        NEW.motivo_cancelacion := OLD.motivo_cancelacion;\n    ELSIF OLD.estado IN ('BORRADOR', 'PUBLICADO') AND NEW.estado = 'CANCELADO' THEN\n        IF instante >= NEW.inicio_en OR nullif(btrim(NEW.motivo_cancelacion), '') IS NULL THEN\n            RAISE EXCEPTION 'La cancelación requiere inicio futuro y un motivo'\n                USING ERRCODE = '23514';\n        END IF;\n        NEW.publicado_en := OLD.publicado_en;\n        NEW.cancelado_en := instante;\n    ELSE\n        RAISE EXCEPTION 'Transición de encuentro no permitida' USING ERRCODE = '23514';\n    END IF;\n    RETURN NEW;\nEND;\n$function$\n"
+    },
+    {
+      "firma": "public.validar_cupo_inscripcion()",
+      "declaracion": "CREATE OR REPLACE FUNCTION public.validar_cupo_inscripcion()",
+      "retorno": "trigger",
+      "proposito": "Protege identidad, metadatos, transiciones y cupo. UPDATE intenta lock del encuentro con NOWAIT.",
+      "propietario": "salepichanga_owner",
+      "security_definer": false,
+      "search_path": "pg_catalog, pg_temp",
+      "ejecutable_app": false,
+      "acl": [
+        "salepichanga_owner=X/salepichanga_owner"
+      ],
+      "referencias_textuales": [
+        "confirmacion_vigente",
+        "encuentros",
+        "inscripciones",
+        "reconfirmaciones_pendientes"
+      ],
+      "sqlstate_identificados": [
+        "23514",
+        "P0001 (para RAISE EXCEPTION sin código)",
+        "55P03"
+      ],
+      "triggers_vinculados": [
+        "trg_inscripciones_validar_cupo"
+      ],
+      "definicion": "CREATE OR REPLACE FUNCTION public.validar_cupo_inscripcion()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\nDECLARE\n    v_encuentro public.encuentros%ROWTYPE;\n    v_confirmados INTEGER;\n    v_fecha timestamptz;\nBEGIN\n    IF TG_OP = 'UPDATE' THEN\n        IF NEW.encuentro_id IS DISTINCT FROM OLD.encuentro_id\n           OR NEW.usuario_id IS DISTINCT FROM OLD.usuario_id THEN\n            RAISE EXCEPTION\n                'No se puede cambiar el encuentro o usuario de una inscripcion';\n        END IF;\n    END IF;\n\n    IF TG_OP = 'UPDATE' THEN\n        -- El UPDATE ya tiene la fila de inscripción. Evitar esperar con orden inverso.\n        SELECT * INTO v_encuentro FROM public.encuentros\n        WHERE id = NEW.encuentro_id FOR UPDATE NOWAIT;\n    ELSE\n        SELECT * INTO v_encuentro FROM public.encuentros\n        WHERE id = NEW.encuentro_id FOR UPDATE;\n    END IF;\n\n    IF NOT FOUND THEN\n        RAISE EXCEPTION 'El encuentro no existe';\n    END IF;\n\n    v_fecha := clock_timestamp();\n\n    IF TG_OP = 'INSERT' THEN\n        IF NEW.postulada_en > v_fecha OR NEW.confirmada_en IS NOT NULL\n           OR NEW.resuelta_en IS NOT NULL OR NEW.resuelta_por IS NOT NULL\n           OR NEW.cancelada_en IS NOT NULL OR NEW.motivo_cancelacion IS NOT NULL THEN\n            RAISE EXCEPTION 'Metadatos iniciales de inscripción inválidos' USING ERRCODE = '23514';\n        END IF;\n    ELSE\n        IF NEW.postulada_en IS DISTINCT FROM OLD.postulada_en THEN\n            RAISE EXCEPTION 'La fecha de postulación es inmutable' USING ERRCODE = '23514';\n        END IF;\n        IF NEW.mensaje IS DISTINCT FROM OLD.mensaje\n           AND (OLD.estado <> 'PENDIENTE' OR NEW.estado <> 'PENDIENTE') THEN\n            RAISE EXCEPTION 'Solo se puede editar el mensaje mientras siga pendiente' USING ERRCODE = '23514';\n        END IF;\n        IF NEW.estado = OLD.estado AND\n           ROW(NEW.confirmada_en, NEW.resuelta_en, NEW.resuelta_por, NEW.cancelada_en, NEW.motivo_cancelacion)\n           IS DISTINCT FROM\n           ROW(OLD.confirmada_en, OLD.resuelta_en, OLD.resuelta_por, OLD.cancelada_en, OLD.motivo_cancelacion) THEN\n            RAISE EXCEPTION 'Los metadatos históricos no se editan sin una transición' USING ERRCODE = '23514';\n        END IF;\n    END IF;\n\n    IF TG_OP = 'INSERT' AND NEW.estado <> 'PENDIENTE' THEN\n        RAISE EXCEPTION\n            'Una inscripcion debe comenzar como pendiente';\n    END IF;\n\n    IF TG_OP = 'UPDATE' THEN\n        IF NEW.estado = OLD.estado THEN\n            RETURN NEW;\n        END IF;\n\n        IF NOT (\n            (\n                OLD.estado = 'PENDIENTE'\n                AND NEW.estado IN (\n                    'CONFIRMADA',\n                    'RECHAZADA',\n                    'RETIRADA',\n                    'VENCIDA',\n                    'CANCELADA_PARTIDO'\n                )\n            )\n            OR (\n                OLD.estado = 'CONFIRMADA'\n                AND NEW.estado IN (\n                    'BAJA_JUGADOR',\n                    'CANCELADA_PARTIDO'\n                )\n            )\n        ) THEN\n            RAISE EXCEPTION\n                'Transicion de estado no permitida';\n        END IF;\n    END IF;\n\n    IF NEW.estado IN ('PENDIENTE', 'CONFIRMADA') THEN\n        IF v_encuentro.estado <> 'PUBLICADO' THEN\n            RAISE EXCEPTION\n                'El encuentro no esta disponible';\n        END IF;\n\n        IF v_encuentro.inicio_en <= v_fecha\n           OR v_encuentro.cierre_postulaciones_en <= v_fecha\n           OR v_encuentro.cierre_manual_en IS NOT NULL\n           OR public.reconfirmaciones_pendientes(NEW.encuentro_id, v_fecha) THEN\n            RAISE EXCEPTION\n                'La convocatoria se encuentra cerrada';\n        END IF;\n\n        IF NEW.usuario_id = v_encuentro.organizador_id THEN\n            RAISE EXCEPTION\n                'El organizador no puede postular a su propio encuentro';\n        END IF;\n\n        SELECT COUNT(*)::INTEGER\n        INTO v_confirmados\n        FROM public.inscripciones\n        WHERE encuentro_id = NEW.encuentro_id\n          AND estado = 'CONFIRMADA'\n          AND id <> NEW.id\n          AND public.confirmacion_vigente(id, v_fecha, false);\n\n        IF v_confirmados >= v_encuentro.vacantes_ofertadas THEN\n            RAISE EXCEPTION\n                'No existen cupos disponibles';\n        END IF;\n\n        IF NEW.estado = 'CONFIRMADA' THEN\n            IF NEW.resuelta_por IS NOT NULL AND NEW.resuelta_por <> v_encuentro.organizador_id THEN\n                RAISE EXCEPTION 'Responsable de confirmación incompatible' USING ERRCODE = '23514';\n            END IF;\n            NEW.confirmada_en := v_fecha;\n            NEW.resuelta_en := NEW.confirmada_en;\n        END IF;\n    END IF;\n\n    IF TG_OP = 'UPDATE' THEN\n        IF NEW.estado <> 'CONFIRMADA' THEN\n            NEW.confirmada_en := OLD.confirmada_en;\n        END IF;\n        IF NEW.estado IN ('BAJA_JUGADOR', 'CANCELADA_PARTIDO') THEN\n            NEW.resuelta_en := OLD.resuelta_en;\n            NEW.resuelta_por := OLD.resuelta_por;\n            IF NEW.estado = 'CANCELADA_PARTIDO' THEN\n                IF v_encuentro.estado <> 'CANCELADO' OR v_encuentro.cancelado_en IS NULL THEN\n                    RAISE EXCEPTION 'La cancelación de la inscripción requiere un encuentro cancelado'\n                        USING ERRCODE = '23514';\n                END IF;\n                NEW.cancelada_en := v_encuentro.cancelado_en;\n            END IF;\n        ELSE\n            NEW.cancelada_en := OLD.cancelada_en;\n            NEW.motivo_cancelacion := OLD.motivo_cancelacion;\n            IF NEW.estado IN ('RECHAZADA', 'RETIRADA', 'VENCIDA') THEN\n                NEW.resuelta_por := OLD.resuelta_por;\n                NEW.resuelta_en := CASE WHEN NEW.estado = 'VENCIDA'\n                    AND v_encuentro.cierre_manual_en >= NEW.postulada_en\n                    THEN v_encuentro.cierre_manual_en ELSE v_fecha END;\n            END IF;\n        END IF;\n        IF NEW.confirmada_en < NEW.postulada_en OR NEW.resuelta_en < NEW.postulada_en\n           OR NEW.cancelada_en < NEW.postulada_en OR NEW.cancelada_en < NEW.confirmada_en THEN\n            RAISE EXCEPTION 'Cronología de inscripción inválida' USING ERRCODE = '23514';\n        END IF;\n    END IF;\n\n    IF NEW.estado = 'BAJA_JUGADOR' THEN\n        IF v_encuentro.inicio_en <= v_fecha THEN\n            RAISE EXCEPTION\n                'No se puede cancelar despues del inicio';\n        END IF;\n\n        NEW.cancelada_en := v_fecha;\n        NEW.motivo_cancelacion := 'Baja voluntaria del jugador';\n    END IF;\n\n    RETURN NEW;\nEND;\n$function$\n"
+    }
+  ],
+  "triggers": [
+    {
+      "tabla": "actividades",
+      "nombre": "trg_actividades_actualizado",
+      "funcion": "public.actualizar_fecha_modificacion()",
+      "definicion": "CREATE TRIGGER trg_actividades_actualizado BEFORE UPDATE ON public.actividades FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "asistencias",
+      "nombre": "trg_asistencias_actualizado",
+      "funcion": "public.actualizar_fecha_modificacion()",
+      "definicion": "CREATE TRIGGER trg_asistencias_actualizado BEFORE UPDATE ON public.asistencias FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "asistencias",
+      "nombre": "trg_asistencias_aislamiento_escritura",
+      "funcion": "public.rechazar_escritura_repeatable_read()",
+      "definicion": "CREATE TRIGGER trg_asistencias_aislamiento_escritura BEFORE INSERT OR DELETE OR UPDATE ON public.asistencias FOR EACH STATEMENT EXECUTE FUNCTION public.rechazar_escritura_repeatable_read()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "asistencias",
+      "nombre": "trg_asistencias_auditoria",
+      "funcion": "public.registrar_auditoria()",
+      "definicion": "CREATE TRIGGER trg_asistencias_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.asistencias FOR EACH ROW EXECUTE FUNCTION public.registrar_auditoria()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "asistencias",
+      "nombre": "trg_asistencias_validar",
+      "funcion": "public.validar_asistencia()",
+      "definicion": "CREATE TRIGGER trg_asistencias_validar BEFORE INSERT OR UPDATE ON public.asistencias FOR EACH ROW EXECUTE FUNCTION public.validar_asistencia()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "auditoria",
+      "nombre": "trg_auditoria_contexto_tecnico",
+      "funcion": "public.registrar_contexto_tecnico()",
+      "definicion": "CREATE TRIGGER trg_auditoria_contexto_tecnico BEFORE INSERT ON public.auditoria FOR EACH ROW EXECUTE FUNCTION public.registrar_contexto_tecnico()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "comunas",
+      "nombre": "trg_comunas_actualizado",
+      "funcion": "public.actualizar_fecha_modificacion()",
+      "definicion": "CREATE TRIGGER trg_comunas_actualizado BEFORE UPDATE ON public.comunas FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "encuentros",
+      "nombre": "trg_encuentros_actualizado",
+      "funcion": "public.actualizar_fecha_modificacion()",
+      "definicion": "CREATE TRIGGER trg_encuentros_actualizado BEFORE UPDATE ON public.encuentros FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "encuentros",
+      "nombre": "trg_encuentros_aislamiento_escritura",
+      "funcion": "public.rechazar_escritura_repeatable_read()",
+      "definicion": "CREATE TRIGGER trg_encuentros_aislamiento_escritura BEFORE INSERT OR DELETE OR UPDATE ON public.encuentros FOR EACH STATEMENT EXECUTE FUNCTION public.rechazar_escritura_repeatable_read()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "encuentros",
+      "nombre": "trg_encuentros_auditoria",
+      "funcion": "public.registrar_auditoria()",
+      "definicion": "CREATE TRIGGER trg_encuentros_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.encuentros FOR EACH ROW EXECUTE FUNCTION public.registrar_auditoria()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "encuentros",
+      "nombre": "trg_encuentros_cancelar_inscripciones",
+      "funcion": "public.cancelar_inscripciones_encuentro()",
+      "definicion": "CREATE TRIGGER trg_encuentros_cancelar_inscripciones AFTER UPDATE OF estado ON public.encuentros FOR EACH ROW WHEN ((((new.estado)::text = 'CANCELADO'::text) AND ((old.estado)::text IS DISTINCT FROM (new.estado)::text))) EXECUTE FUNCTION public.cancelar_inscripciones_encuentro()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "encuentros",
+      "nombre": "trg_encuentros_ciclo",
+      "funcion": "public.validar_ciclo_encuentro()",
+      "definicion": "CREATE TRIGGER trg_encuentros_ciclo BEFORE INSERT OR UPDATE ON public.encuentros FOR EACH ROW EXECUTE FUNCTION public.validar_ciclo_encuentro()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "encuentros",
+      "nombre": "trg_encuentros_validar_capacidad",
+      "funcion": "public.validar_capacidad_encuentro()",
+      "definicion": "CREATE TRIGGER trg_encuentros_validar_capacidad BEFORE INSERT OR UPDATE ON public.encuentros FOR EACH ROW EXECUTE FUNCTION public.validar_capacidad_encuentro()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "inscripciones",
+      "nombre": "trg_inscripciones_actualizado",
+      "funcion": "public.actualizar_fecha_modificacion()",
+      "definicion": "CREATE TRIGGER trg_inscripciones_actualizado BEFORE UPDATE ON public.inscripciones FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "inscripciones",
+      "nombre": "trg_inscripciones_aislamiento_escritura",
+      "funcion": "public.rechazar_escritura_repeatable_read()",
+      "definicion": "CREATE TRIGGER trg_inscripciones_aislamiento_escritura BEFORE INSERT OR DELETE OR UPDATE ON public.inscripciones FOR EACH STATEMENT EXECUTE FUNCTION public.rechazar_escritura_repeatable_read()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "inscripciones",
+      "nombre": "trg_inscripciones_auditoria",
+      "funcion": "public.registrar_auditoria()",
+      "definicion": "CREATE TRIGGER trg_inscripciones_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.inscripciones FOR EACH ROW EXECUTE FUNCTION public.registrar_auditoria()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "inscripciones",
+      "nombre": "trg_inscripciones_validar_cupo",
+      "funcion": "public.validar_cupo_inscripcion()",
+      "definicion": "CREATE TRIGGER trg_inscripciones_validar_cupo BEFORE INSERT OR UPDATE ON public.inscripciones FOR EACH ROW EXECUTE FUNCTION public.validar_cupo_inscripcion()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "lugares",
+      "nombre": "trg_lugares_actualizado",
+      "funcion": "public.actualizar_fecha_modificacion()",
+      "definicion": "CREATE TRIGGER trg_lugares_actualizado BEFORE UPDATE ON public.lugares FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "reconfirmaciones",
+      "nombre": "trg_reconfirmaciones_aislamiento_escritura",
+      "funcion": "public.rechazar_escritura_repeatable_read()",
+      "definicion": "CREATE TRIGGER trg_reconfirmaciones_aislamiento_escritura BEFORE INSERT OR DELETE OR UPDATE ON public.reconfirmaciones FOR EACH STATEMENT EXECUTE FUNCTION public.rechazar_escritura_repeatable_read()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "reconfirmaciones",
+      "nombre": "trg_reconfirmaciones_asignar_encuentro",
+      "funcion": "public.asignar_encuentro_reconfirmacion()",
+      "definicion": "CREATE TRIGGER trg_reconfirmaciones_asignar_encuentro BEFORE INSERT ON public.reconfirmaciones FOR EACH ROW EXECUTE FUNCTION public.asignar_encuentro_reconfirmacion()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "reconfirmaciones",
+      "nombre": "trg_reconfirmaciones_auditoria",
+      "funcion": "public.auditar_revision_horario()",
+      "definicion": "CREATE TRIGGER trg_reconfirmaciones_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.reconfirmaciones FOR EACH ROW EXECUTE FUNCTION public.auditar_revision_horario()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "reportes",
+      "nombre": "trg_reportes_actualizado",
+      "funcion": "public.actualizar_fecha_modificacion()",
+      "definicion": "CREATE TRIGGER trg_reportes_actualizado BEFORE UPDATE ON public.reportes FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "reportes",
+      "nombre": "trg_reportes_auditoria",
+      "funcion": "public.registrar_auditoria()",
+      "definicion": "CREATE TRIGGER trg_reportes_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.reportes FOR EACH ROW EXECUTE FUNCTION public.registrar_auditoria()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "reprogramaciones",
+      "nombre": "trg_reprogramaciones_aislamiento_escritura",
+      "funcion": "public.rechazar_escritura_repeatable_read()",
+      "definicion": "CREATE TRIGGER trg_reprogramaciones_aislamiento_escritura BEFORE INSERT OR DELETE OR UPDATE ON public.reprogramaciones FOR EACH STATEMENT EXECUTE FUNCTION public.rechazar_escritura_repeatable_read()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "reprogramaciones",
+      "nombre": "trg_reprogramaciones_auditoria",
+      "funcion": "public.auditar_revision_horario()",
+      "definicion": "CREATE TRIGGER trg_reprogramaciones_auditoria AFTER INSERT OR DELETE OR UPDATE ON public.reprogramaciones FOR EACH ROW EXECUTE FUNCTION public.auditar_revision_horario()",
+      "habilitacion": "O"
+    },
+    {
+      "tabla": "usuarios",
+      "nombre": "trg_usuarios_actualizado",
+      "funcion": "public.actualizar_fecha_modificacion()",
+      "definicion": "CREATE TRIGGER trg_usuarios_actualizado BEFORE UPDATE ON public.usuarios FOR EACH ROW EXECUTE FUNCTION public.actualizar_fecha_modificacion()",
+      "habilitacion": "O"
+    }
+  ],
+  "relaciones": [
+    {
+      "nombre": "fk_asistencia_inscripcion",
+      "hija": "asistencias",
+      "padre": "inscripciones",
+      "columnas_hija": [
+        "inscripcion_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": true
+    },
+    {
+      "nombre": "fk_asistencia_registrador",
+      "hija": "asistencias",
+      "padre": "usuarios",
+      "columnas_hija": [
+        "registrada_por"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": true,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_asistencia_responsable",
+      "hija": "asistencias",
+      "padre": "usuarios",
+      "columnas_hija": [
+        "resuelta_por"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": true,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_auditoria_usuario",
+      "hija": "auditoria",
+      "padre": "usuarios",
+      "columnas_hija": [
+        "usuario_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": true,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_encuentro_actividad",
+      "hija": "encuentros",
+      "padre": "actividades",
+      "columnas_hija": [
+        "actividad_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_encuentro_lugar",
+      "hija": "encuentros",
+      "padre": "lugares",
+      "columnas_hija": [
+        "lugar_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_encuentro_organizador",
+      "hija": "encuentros",
+      "padre": "usuarios",
+      "columnas_hija": [
+        "organizador_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_inscripcion_encuentro",
+      "hija": "inscripciones",
+      "padre": "encuentros",
+      "columnas_hija": [
+        "encuentro_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_inscripcion_responsable",
+      "hija": "inscripciones",
+      "padre": "usuarios",
+      "columnas_hija": [
+        "resuelta_por"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": true,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_inscripcion_usuario",
+      "hija": "inscripciones",
+      "padre": "usuarios",
+      "columnas_hija": [
+        "usuario_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_lugar_comuna",
+      "hija": "lugares",
+      "padre": "comunas",
+      "columnas_hija": [
+        "comuna_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_reconfirmacion_inscripcion_encuentro",
+      "hija": "reconfirmaciones",
+      "padre": "inscripciones",
+      "columnas_hija": [
+        "inscripcion_id",
+        "encuentro_id"
+      ],
+      "columnas_padre": [
+        "id",
+        "encuentro_id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_reconfirmacion_revision_encuentro",
+      "hija": "reconfirmaciones",
+      "padre": "reprogramaciones",
+      "columnas_hija": [
+        "reprogramacion_id",
+        "encuentro_id"
+      ],
+      "columnas_padre": [
+        "id",
+        "encuentro_id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "reconfirmaciones_inscripcion_id_fkey",
+      "hija": "reconfirmaciones",
+      "padre": "inscripciones",
+      "columnas_hija": [
+        "inscripcion_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "reconfirmaciones_reprogramacion_id_fkey",
+      "hija": "reconfirmaciones",
+      "padre": "reprogramaciones",
+      "columnas_hija": [
+        "reprogramacion_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_reporte_denunciado",
+      "hija": "reportes",
+      "padre": "usuarios",
+      "columnas_hija": [
+        "denunciado_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": true,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_reporte_denunciante",
+      "hija": "reportes",
+      "padre": "usuarios",
+      "columnas_hija": [
+        "denunciante_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_reporte_encuentro",
+      "hija": "reportes",
+      "padre": "encuentros",
+      "columnas_hija": [
+        "encuentro_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_reporte_moderador",
+      "hija": "reportes",
+      "padre": "usuarios",
+      "columnas_hija": [
+        "moderador_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": true,
+      "hija_unica": false
+    },
+    {
+      "nombre": "reprogramaciones_encuentro_id_fkey",
+      "hija": "reprogramaciones",
+      "padre": "encuentros",
+      "columnas_hija": [
+        "encuentro_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "reprogramaciones_responsable_id_fkey",
+      "hija": "reprogramaciones",
+      "padre": "usuarios",
+      "columnas_hija": [
+        "responsable_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    },
+    {
+      "nombre": "fk_sesion_usuario",
+      "hija": "sesiones",
+      "padre": "usuarios",
+      "columnas_hija": [
+        "usuario_id"
+      ],
+      "columnas_padre": [
+        "id"
+      ],
+      "opcional": false,
+      "hija_unica": false
+    }
+  ]
+}

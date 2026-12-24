@@ -21,16 +21,28 @@ export interface Registration {
   postulada_en: string;
   confirmada_en: string | null;
   resuelta_en: string | null;
+  baja: {
+    cancelada_en: string;
+    anticipacion_segundos: number;
+    mismo_dia: boolean;
+    ultimo_momento: boolean;
+  } | null;
 }
 
 export interface ResolvedAttendanceSummary {
-  estado: "PENDIENTE_INTEGRACION";
+  estado: "SIN_HISTORIAL" | "CON_HISTORIAL";
+  presentes: number;
+  ausentes: number;
+  bajas: number;
+  bajas_ultimas_4_horas: number;
+  bajas_mismo_dia: number;
 }
 
 export interface OrganizerRegistration extends Registration {
   nombre_publico: string;
   mensaje: string | null;
   historial_asistencia: ResolvedAttendanceSummary;
+  incidentes_reportados: number;
 }
 
 export interface PersonalRegistration extends Registration {

@@ -8,7 +8,7 @@ Desde `entregas/yerko-salepichanga`, con Node.js 24, PowerShell 7 y Docker Deskt
 
 1. Copiar `.env.example` a `.env`. Configurar tres contraseñas distintas. Para facilitar el uso en URL, se pueden generar con `[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))` por separado. El puerto PostgreSQL predeterminado es 55436 y solo se publica en loopback.
 2. Ejecutar `docker compose up -d --wait`. En un volumen nuevo PostgreSQL 18.6 instala la base C012, aplica C013, C014 y C015 en orden y aprovisiona los roles. Los catálogos quedan vacíos hasta acordar los datos reales.
-3. Copiar `.env.backend.example` a `.env.backend.local`. Completar `DATABASE_RUNTIME_URL` con una URL PostgreSQL para `comunidad_deportiva_app` y `DATABASE_AUTH_URL` para `salepichanga_auth_gateway`, ambas para `127.0.0.1:55436/salepichanga_db`. Usar las contraseñas correspondientes del paso 1, codificadas para URL si procede. Configurar `AUTH_ORIGIN=http://127.0.0.1:3000` y una clave hexadecimal independiente de 32 bytes en `AUTH_CSRF_KEY`.
+3. Copiar `.env.backend.example` a `.env.backend.local`. Completar `DATABASE_RUNTIME_URL` con una URL PostgreSQL para `comunidad_deportiva_app` y `DATABASE_AUTH_URL` para `salepichanga_auth_gateway`, ambas para `127.0.0.1:55436/salepichanga_db`. Usar las contraseñas correspondientes del paso 1, codificadas para URL si procede. Configurar `AUTH_ORIGIN=http://127.0.0.1:4200` y una clave hexadecimal independiente de 32 bytes en `AUTH_CSRF_KEY`.
 4. Ejecutar `npm ci`, `npm run prisma:generate`, `npm run build` y `npm start`. Verificar `GET http://127.0.0.1:3000/api/v1/health`. Swagger de desarrollo está en `/api/v1/docs`.
 5. Ejecutar `npm test` para pruebas unitarias. El arnés `pwsh -NoProfile -File database/tests/y02_aislado.ps1 -Y04` crea su propio PostgreSQL desechable y verifica migraciones y E2E. Para detener la copia de desarrollo ejecutar `docker compose stop`.
 
@@ -31,3 +31,11 @@ Con un volumen ya inicializado, el entrypoint omite los scripts. Un cambio en `.
 5. **Integrar el frontend y preparar operación.** Conectar los flujos acordados de autenticación, encuentros y postulaciones. Mantener invitaciones y estado de navegación, validar HTTPS y proxy y acordar recuperación de cuenta, retención y CI. La planificación compartida decide la asignación definitiva de JP01–JP04.
 
 Consultar la [transferencia técnica](docs/entrega-tecnica-jean-paul.md), la [matriz del piloto](docs/y04-postulaciones.md) y el [inventario de pruebas](docs/inventario-pruebas-backend.md). Las actas describen verificaciones en la máquina de origen. Este repositorio no contiene los volúmenes, los respaldos operativos ni sus credenciales.
+
+## Continuación JP01
+
+La continuación de desarrollo agrega asistencias e historial de compromiso mediante C016. Ver [contratos y verificación](docs/jp01-asistencias-historial.md). Los volúmenes C015 existentes requieren aplicación explícita de C016 con respaldo previo.
+
+## Continuación JP02
+
+Reportes de incidentes del organizador y réplica del jugador mediante C017. Ver [contratos JP02 y conexión Angular](docs/jp02-incidentes.md). La vista local usa el proxy /api hacia 127.0.0.1:3000. Las bases existentes requieren respaldo y aplicación explícita de C017.

@@ -141,7 +141,17 @@ y04("Y04 Postulaciones HTTP y concurrencia PostgreSQL", () => {
     expect(selected.body[0]).toMatchObject({
       id: row.id,
       mensaje: "hola",
-      historial_asistencia: { estado: "PENDIENTE_INTEGRACION" },
+      historial_asistencia:
+        process.env.JP01_ISOLATED === "1"
+          ? {
+              estado: "SIN_HISTORIAL",
+              presentes: 0,
+              ausentes: 0,
+              bajas: 0,
+              bajas_ultimas_4_horas: 0,
+              bajas_mismo_dia: 0,
+            }
+          : { estado: "PENDIENTE_INTEGRACION" },
     });
     expect(selected.body[0]).not.toHaveProperty("email");
     expect(selected.body[0]).not.toHaveProperty("usuario_id");

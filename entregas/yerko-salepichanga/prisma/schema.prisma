@@ -187,6 +187,8 @@ model reportes {
   encuentro_id                               String     @db.Uuid
   denunciante_id                             String     @db.Uuid
   denunciado_id                              String?    @db.Uuid
+  replica String?
+  replicada_en DateTime? @db.Timestamptz(6)
   categoria                                  String     @db.VarChar(50)
   descripcion                                String
   estado                                     String     @default("RECIBIDO") @db.VarChar(20)

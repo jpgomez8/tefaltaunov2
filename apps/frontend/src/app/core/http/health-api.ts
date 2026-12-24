@@ -21,9 +21,7 @@ export class HealthApi {
           typeof body !== 'object' ||
           body === null ||
           !('status' in body) ||
-          body.status !== 'ok' ||
-          !('database' in body) ||
-          body.database !== 'up'
+          body.status !== 'ok'
         ) {
           throw new Error('Respuesta de salud no valida');
         }

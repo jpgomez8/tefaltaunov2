@@ -25,6 +25,14 @@ export class AuthPage {
   readonly usuario = signal<Usuario | null>(null);
   readonly loading = signal(true);
   readonly form = new FormGroup({
+    nombres: new FormControl('', {
+      nonNullable: true,
+      validators: this.register ? [Validators.required, Validators.maxLength(100)] : [],
+    }),
+    apellidos: new FormControl('', {
+      nonNullable: true,
+      validators: this.register ? [Validators.required, Validators.maxLength(100)] : [],
+    }),
     nombre_publico: new FormControl('', {
       nonNullable: true,
       validators: this.register

@@ -3,6 +3,8 @@ import { ConfigModule } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { validateEnvironment } from "./config/environment";
+import { IncidentsModule } from "./modules/incidents/incidents.module";
+import { AttendanceModule } from "./modules/attendance/attendance.module";
 import { AuthModule } from "./modules/auth/auth.module";
 import { EncountersModule } from "./modules/encounters/encounters.module";
 import { HealthModule } from "./modules/health/health.module";
@@ -22,6 +24,8 @@ import { UsersModule } from "./modules/users/users.module";
     UsersModule,
     EncountersModule,
     RegistrationsModule,
+    AttendanceModule,
+    IncidentsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
